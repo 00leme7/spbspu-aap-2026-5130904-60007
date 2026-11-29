@@ -7,6 +7,44 @@
 #include <iostream>
 #include <stdexcept>
 
+namespace
+{
+    constexpr double zero = 0.0;
+    constexpr double one = 1.0;
+    constexpr double divider = 2.0;
+    constexpr int first_index = 0;
+    constexpr int second_index = 1;
+    constexpr int first_figure_number = 1;
+
+    constexpr double rectangle1_width = 4.0;
+    constexpr double rectangle1_height = 2.0;
+    constexpr double rectangle1_x = 1.0;
+    constexpr double rectangle1_y = 2.0;
+
+    constexpr double rectangle2_width = 6.0;
+    constexpr double rectangle2_height = 3.0;
+    constexpr double rectangle2_x = -3.0;
+    constexpr double rectangle2_y = 1.0;
+
+    constexpr double square1_side = 3.0;
+    constexpr double square1_x = 4.0;
+    constexpr double square1_y = 2.0;
+
+    constexpr double square2_side = 5.0;
+    constexpr double square2_x = -2.0;
+    constexpr double square2_y = -3.0;
+
+    constexpr double ring1_outer_radius = 5.0;
+    constexpr double ring1_inner_radius = 2.0;
+    constexpr double ring1_x = 3.0;
+    constexpr double ring1_y = -2.0;
+
+    constexpr double ring2_outer_radius = 4.0;
+    constexpr double ring2_inner_radius = 1.5;
+    constexpr double ring2_x = -5.0;
+    constexpr double ring2_y = 3.0;
+}
+
 void printShape(const Shape& shape)
 {
     const rectangle_t frame = shape.getFrameRect();
@@ -23,11 +61,12 @@ void printShape(const Shape& shape)
 
 void printAll(Shape* shapes[], int count)
 {
-    double total_area = 0.0;
+    double total_area = zero;
 
-    for (int i = 0; i < count; ++i)
+    for (int i = first_index; i < count; ++i)
     {
-        std::cout << "\nFigure " << i + 1 << ":\n";
+        std::cout << "\nFigure "
+                  << i + first_figure_number << ":\n";
 
         printShape(*shapes[i]);
 
@@ -36,21 +75,21 @@ void printAll(Shape* shapes[], int count)
 
     std::cout << "\nTotal area: " << total_area << '\n';
 
-    const rectangle_t first_frame = shapes[0]->getFrameRect();
+    const rectangle_t first_frame = shapes[first_index]->getFrameRect();
 
-    double min_x = first_frame.pos.x - first_frame.width / 2.0;
-    double max_x = first_frame.pos.x + first_frame.width / 2.0;
-    double min_y = first_frame.pos.y - first_frame.height / 2.0;
-    double max_y = first_frame.pos.y + first_frame.height / 2.0;
+    double min_x = first_frame.pos.x - first_frame.width / divider;
+    double max_x = first_frame.pos.x + first_frame.width / divider;
+    double min_y = first_frame.pos.y - first_frame.height / divider;
+    double max_y = first_frame.pos.y + first_frame.height / divider;
 
-    for (int i = 1; i < count; ++i)
+    for (int i = second_index; i < count; ++i)
     {
         const rectangle_t frame = shapes[i]->getFrameRect();
 
-        const double left = frame.pos.x - frame.width / 2.0;
-        const double right = frame.pos.x + frame.width / 2.0;
-        const double bottom = frame.pos.y - frame.height / 2.0;
-        const double top = frame.pos.y + frame.height / 2.0;
+        const double left = frame.pos.x - frame.width / divider;
+        const double right = frame.pos.x + frame.width / divider;
+        const double bottom = frame.pos.y - frame.height / divider;
+        const double top = frame.pos.y + frame.height / divider;
 
         if (left < min_x)
         {
@@ -77,21 +116,21 @@ void printAll(Shape* shapes[], int count)
     std::cout << "  Width: " << max_x - min_x << '\n';
     std::cout << "  Height: " << max_y - min_y << '\n';
     std::cout << "  Center: ("
-              << (min_x + max_x) / 2.0 << ", "
-              << (min_y + max_y) / 2.0 << ")\n";
+              << (min_x + max_x) / divider << ", "
+              << (min_y + max_y) / divider << ")\n";
 }
 
 void scaleAll(Shape* shapes[], int count,
               point_t fixed_point, double factor)
 {
-    for (int i = 0; i < count; ++i)
+    for (int i = first_index; i < count; ++i)
     {
         const rectangle_t frame = shapes[i]->getFrameRect();
 
-        const double dx = (factor - 1.0) *
+        const double dx = (factor - one) *
                           (frame.pos.x - fixed_point.x);
 
-        const double dy = (factor - 1.0) *
+        const double dy = (factor - one) *
                           (frame.pos.y - fixed_point.y);
 
         shapes[i]->move(dx, dy);
@@ -105,14 +144,27 @@ int main()
     {
         std::cout << std::fixed << std::setprecision(2);
 
-        Rectangle rectangle1(4.0, 2.0, {1.0, 2.0});
-        Rectangle rectangle2(6.0, 3.0, {-3.0, 1.0});
+        Rectangle rectangle1(
+            rectangle1_width, rectangle1_height,
+            {rectangle1_x, rectangle1_y});
 
-        Square square1(3.0, {4.0, 2.0});
-        Square square2(5.0, {-2.0, -3.0});
+        Rectangle rectangle2(
+            rectangle2_width, rectangle2_height,
+            {rectangle2_x, rectangle2_y});
 
-        Ring ring1(5.0, 2.0, {3.0, -2.0});
-        Ring ring2(4.0, 1.5, {-5.0, 3.0});
+        Square square1(
+            square1_side, {square1_x, square1_y});
+
+        Square square2(
+            square2_side, {square2_x, square2_y});
+
+        Ring ring1(
+            ring1_outer_radius, ring1_inner_radius,
+            {ring1_x, ring1_y});
+
+        Ring ring2(
+            ring2_outer_radius, ring2_inner_radius,
+            {ring2_x, ring2_y});
 
         Shape* shapes[] =
         {
@@ -124,13 +176,14 @@ int main()
             &ring2
         };
 
-        const int count = sizeof(shapes) / sizeof(shapes[0]);
+        const int count = static_cast<int>(
+            sizeof(shapes) / sizeof(shapes[first_index]));
 
         std::cout << "===== BEFORE SCALING =====\n";
 
         printAll(shapes, count);
 
-        point_t fixed_point;
+        point_t fixed_point{};
 
         std::cout << "\nEnter the fixed point (x y): ";
 
@@ -141,13 +194,13 @@ int main()
             throw std::invalid_argument("Invalid point coordinates");
         }
 
-        double factor;
+        double factor = zero;
 
         std::cout << "Enter the scaling factor: ";
 
         if (!(std::cin >> factor) ||
             !std::isfinite(factor) ||
-            factor <= 0.0)
+            factor <= zero)
         {
             throw std::invalid_argument("Invalid scaling factor");
         }

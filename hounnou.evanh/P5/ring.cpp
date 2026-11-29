@@ -6,6 +6,8 @@
 namespace
 {
     constexpr double pi = 3.14159265358979323846;
+    constexpr double zero = 0.0;
+    constexpr double diameter_multiplier = 2.0;
 }
 
 Ring::Ring(double outer_radius, double inner_radius, point_t position)
@@ -13,8 +15,8 @@ Ring::Ring(double outer_radius, double inner_radius, point_t position)
       inner_radius_(inner_radius),
       position_(position)
 {
-    if (outer_radius <= 0.0 ||
-        inner_radius <= 0.0 ||
+    if (outer_radius <= zero ||
+        inner_radius <= zero ||
         inner_radius >= outer_radius)
     {
         throw std::invalid_argument("Invalid ring radii");
@@ -30,8 +32,8 @@ double Ring::getArea() const
 rectangle_t Ring::getFrameRect() const
 {
     return {
-        2.0 * outer_radius_,
-        2.0 * outer_radius_,
+        diameter_multiplier * outer_radius_,
+        diameter_multiplier * outer_radius_,
         position_
     };
 }
@@ -49,7 +51,7 @@ void Ring::move(double dx, double dy)
 
 void Ring::scale(double factor)
 {
-    if (factor <= 0.0)
+    if (factor <= zero)
     {
         throw std::invalid_argument("Scale factor must be positive");
     }
