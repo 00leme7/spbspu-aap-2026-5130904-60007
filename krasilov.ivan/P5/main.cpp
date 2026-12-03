@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <iostream>
@@ -8,6 +9,28 @@
 namespace
 {
   const double PI{std::acos(-1.0)};
+  const double ZERO{0.0};
+  const double HALF{0.5};
+  const double TWO{2.0};
+  const std::size_t SHAPES_COUNT{5};
+
+  const double RECT_WIDTH{4.0};
+  const double RECT_HEIGHT{2.0};
+  const point_t RECT_CENTER{ZERO, ZERO};
+
+  const double SQ1_SIDE{3.0};
+  const point_t SQ1_CENTER{5.0, 1.0};
+
+  const double SQ2_SIDE{2.0};
+  const point_t SQ2_CORNER{-4.0, -3.0};
+
+  const double RING1_OUTER{3.0};
+  const double RING1_INNER{1.0};
+  const point_t RING1_CENTER{2.0, -5.0};
+
+  const double RING2_OUTER{2.0};
+  const double RING2_INNER{1.5};
+  const point_t RING2_CENTER{-6.0, 4.0};
 }
 
 class Rectangle: public Shape
@@ -18,8 +41,8 @@ public:
     height_{height},
     center_{center}
   {
-    if (width <= 0.0
-      || height <= 0.0)
+    if (width <= ZERO
+      || height <= ZERO)
     {
       throw std::invalid_argument("Rectangle: width and height must be positive");
     }
@@ -48,7 +71,7 @@ public:
 
   void scale(double k) override
   {
-    if (k <= 0.0)
+    if (k <= ZERO)
     {
       throw std::invalid_argument("Rectangle: scale factor must be positive");
     }
@@ -71,7 +94,7 @@ public:
     side_{side},
     center_{center}
   {
-    if (side <= 0.0)
+    if (side <= ZERO)
     {
       throw std::invalid_argument("Square: side must be positive");
     }
@@ -80,7 +103,7 @@ public:
   // Creates a square from its left bottom corner.
   static Square fromCorner(double side, const point_t& leftBottom)
   {
-    return Square(side, {leftBottom.x + side / 2.0, leftBottom.y + side / 2.0});
+    return Square(side, {leftBottom.x + side * HALF, leftBottom.y + side * HALF});
   }
 
   double getArea() const override
@@ -106,7 +129,7 @@ public:
 
   void scale(double k) override
   {
-    if (k <= 0.0)
+    if (k <= ZERO)
     {
       throw std::invalid_argument("Square: scale factor must be positive");
     }
@@ -128,7 +151,7 @@ public:
     innerR_{innerRadius},
     center_{center}
   {
-    if (innerRadius <= 0.0
+    if (innerRadius <= ZERO
       || outerRadius <= innerRadius)
     {
       throw std::invalid_argument("Ring: need 0 < inner radius < outer radius");
@@ -142,7 +165,7 @@ public:
 
   rectangle_t getFrameRect() const override
   {
-    return {2.0 * outerR_, 2.0 * outerR_, center_};
+    return {TWO * outerR_, TWO * outerR_, center_};
   }
 
   void move(const point_t& p) override
@@ -158,7 +181,7 @@ public:
 
   void scale(double k) override
   {
-    if (k <= 0.0)
+    if (k <= ZERO)
     {
       throw std::invalid_argument("Ring: scale factor must be positive");
     }
@@ -178,7 +201,7 @@ void isoScale(Shape * shape, const point_t& p, double k)
   {
     throw std::invalid_argument("isoScale: null shape");
   }
-  if (k <= 0.0)
+  if (k <= ZERO)
   {
     throw std::invalid_argument("isoScale: scale factor must be positive");
   }
@@ -192,13 +215,13 @@ rectangle_t totalFrame(Shape * const * shapes, std::size_t n)
 {
   if (!shapes || n == 0)
   {
-    return {0.0, 0.0, {0.0, 0.0}};
+    return {ZERO, ZERO, {ZERO, ZERO}};
   }
 
-  double left{0.0};
-  double right{0.0};
-  double bottom{0.0};
-  double top{0.0};
+  double left{ZERO};
+  double right{ZERO};
+  double bottom{ZERO};
+  double top{ZERO};
 
   for (std::size_t i{0}; i < n; ++i)
   {
@@ -207,10 +230,10 @@ rectangle_t totalFrame(Shape * const * shapes, std::size_t n)
       continue;
     }
     const rectangle_t r{shapes[i]->getFrameRect()};
-    const double l{r.pos.x - r.width / 2.0};
-    const double rr{r.pos.x + r.width / 2.0};
-    const double b{r.pos.y - r.height / 2.0};
-    const double t{r.pos.y + r.height / 2.0};
+    const double l{r.pos.x - r.width * HALF};
+    const double rr{r.pos.x + r.width * HALF};
+    const double b{r.pos.y - r.height * HALF};
+    const double t{r.pos.y + r.height * HALF};
 
     if (i == 0)
     {
@@ -228,7 +251,7 @@ rectangle_t totalFrame(Shape * const * shapes, std::size_t n)
     }
   }
 
-  return {right - left, top - bottom, {(left + right) / 2.0, (bottom + top) / 2.0}};
+  return {right - left, top - bottom, {(left + right) * HALF, (bottom + top) * HALF}};
 }
 
 void printFrame(const rectangle_t& r)
@@ -239,7 +262,7 @@ void printFrame(const rectangle_t& r)
 
 void report(Shape * const * shapes, std::size_t n)
 {
-  double sum{0.0};
+  double sum{ZERO};
   for (std::size_t i{0}; i < n; ++i)
   {
     if (!shapes[i])
@@ -271,45 +294,44 @@ void freeShapes(Shape ** shapes, std::size_t n)
 
 int main()
 {
-  const std::size_t N{5};
-  Shape * shapes[N]{};
+  Shape * shapes[SHAPES_COUNT]{};
 
   try
   {
-    shapes[0] = new Rectangle(4.0, 2.0, {0.0, 0.0});
-    shapes[1] = new Square(3.0, {5.0, 1.0});
-    shapes[2] = new Square(Square::fromCorner(2.0, {-4.0, -3.0}));
-    shapes[3] = new Ring(3.0, 1.0, {2.0, -5.0});
-    shapes[4] = new Ring(2.0, 1.5, {-6.0, 4.0});
+    shapes[0] = new Rectangle(RECT_WIDTH, RECT_HEIGHT, RECT_CENTER);
+    shapes[1] = new Square(SQ1_SIDE, SQ1_CENTER);
+    shapes[2] = new Square(Square::fromCorner(SQ2_SIDE, SQ2_CORNER));
+    shapes[3] = new Ring(RING1_OUTER, RING1_INNER, RING1_CENTER);
+    shapes[4] = new Ring(RING2_OUTER, RING2_INNER, RING2_CENTER);
   }
   catch (const std::exception& e)
   {
     std::cerr << "Cannot create shape: " << e.what() << "\n";
-    freeShapes(shapes, N);
+    freeShapes(shapes, SHAPES_COUNT);
     return 1;
   }
 
   std::cout << "Before scaling:\n";
-  report(shapes, N);
+  report(shapes, SHAPES_COUNT);
 
-  point_t p{0.0, 0.0};
-  double k{0.0};
+  point_t p{ZERO, ZERO};
+  double k{ZERO};
   if (!(std::cin >> p.x >> p.y >> k))
   {
     std::cerr << "Unexpected input\n";
-    freeShapes(shapes, N);
+    freeShapes(shapes, SHAPES_COUNT);
     return 1;
   }
-  if (k <= 0.0)
+  if (k <= ZERO)
   {
     std::cerr << "Scale factor must be positive\n";
-    freeShapes(shapes, N);
+    freeShapes(shapes, SHAPES_COUNT);
     return 1;
   }
 
   try
   {
-    for (std::size_t i{0}; i < N; ++i)
+    for (std::size_t i{0}; i < SHAPES_COUNT; ++i)
     {
       isoScale(shapes[i], p, k);
     }
@@ -317,13 +339,13 @@ int main()
   catch (const std::exception& e)
   {
     std::cerr << "Scaling failed: " << e.what() << "\n";
-    freeShapes(shapes, N);
+    freeShapes(shapes, SHAPES_COUNT);
     return 1;
   }
 
   std::cout << "After scaling:\n";
-  report(shapes, N);
+  report(shapes, SHAPES_COUNT);
 
-  freeShapes(shapes, N);
+  freeShapes(shapes, SHAPES_COUNT);
   return 0;
 }
