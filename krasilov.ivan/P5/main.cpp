@@ -41,8 +41,7 @@ public:
     height_{height},
     center_{center}
   {
-    if (width <= zero
-      || height <= zero)
+    if (width <= zero || height <= zero)
     {
       throw std::invalid_argument("Rectangle: width and height must be positive");
     }
@@ -85,8 +84,6 @@ private:
   point_t center_;
 };
 
-// Square with sides parallel to the axes.
-// The center is the intersection point of the diagonals.
 class Square: public Shape
 {
 public:
@@ -100,7 +97,6 @@ public:
     }
   }
 
-  // Creates a square from its left bottom corner.
   static Square fromCorner(double side, const point_t& left_bottom)
   {
     return Square(side, {left_bottom.x + side * half, left_bottom.y + side * half});
@@ -141,8 +137,6 @@ private:
   point_t center_;
 };
 
-// Ring made of two concentric circles.
-// The center is the common center of the circles.
 class Ring: public Shape
 {
 public:
