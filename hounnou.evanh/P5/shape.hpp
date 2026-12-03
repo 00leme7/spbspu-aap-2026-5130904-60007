@@ -19,4 +19,4 @@ public:
     virtual ~Shape() = default;
 };
 
-#endif // SHAPE_HPP
+#endif

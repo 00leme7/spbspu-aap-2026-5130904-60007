@@ -24,4 +24,4 @@ private:
     point_t position_;
 };
 
-#endif // RING_HPP
+#endif

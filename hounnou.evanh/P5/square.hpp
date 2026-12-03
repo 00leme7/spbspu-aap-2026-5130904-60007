@@ -9,4 +9,4 @@ public:
     Square(double side, point_t position);
 };
 
-#endif // SQUARE_HPP
+#endif
