@@ -151,8 +151,7 @@ public:
     inner_r_{inner_radius},
     center_{center}
   {
-    if (inner_radius <= zero
-      || outer_radius <= inner_radius)
+    if (inner_radius <= zero || outer_radius <= inner_radius)
     {
       throw std::invalid_argument("Ring: need 0 < inner radius < outer radius");
     }
@@ -195,7 +194,7 @@ private:
   point_t center_;
 };
 
-void isoScale(Shape * shape, const point_t& p, double k)
+void isoScale(Shape* shape, const point_t& p, double k)
 {
   if (!shape)
   {
@@ -211,7 +210,7 @@ void isoScale(Shape * shape, const point_t& p, double k)
   shape->move((before.x - p.x) * k, (before.y - p.y) * k);
 }
 
-rectangle_t totalFrame(Shape * const * shapes, std::size_t n)
+rectangle_t totalFrame(Shape* const* shapes, std::size_t n)
 {
   if (!shapes || n == 0)
   {
@@ -260,7 +259,7 @@ void printFrame(const rectangle_t& r)
   std::cout << " pos=(" << r.pos.x << ", " << r.pos.y << ")\n";
 }
 
-void report(Shape * const * shapes, std::size_t n)
+void report(Shape* const* shapes, std::size_t n)
 {
   double sum{zero};
   for (std::size_t i{0}; i < n; ++i)
@@ -279,7 +278,7 @@ void report(Shape * const * shapes, std::size_t n)
   printFrame(totalFrame(shapes, n));
 }
 
-void freeShapes(Shape ** shapes, std::size_t n)
+void freeShapes(Shape** shapes, std::size_t n)
 {
   if (!shapes)
   {
@@ -294,7 +293,7 @@ void freeShapes(Shape ** shapes, std::size_t n)
 
 int main()
 {
-  Shape * shapes[shapes_count]{};
+  Shape* shapes[shapes_count]{};
 
   try
   {
