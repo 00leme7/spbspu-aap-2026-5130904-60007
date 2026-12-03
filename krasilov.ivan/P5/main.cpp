@@ -1,21 +1,25 @@
-#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
 
 #include "shape.hpp"
 
-const double PI{3.14159265358979323846};
+namespace
+{
+  const double PI{std::acos(-1.0)};
+}
 
 class Rectangle: public Shape
 {
 public:
-  Rectangle(double width, double height, const point_t &center):
+  Rectangle(double width, double height, const point_t& center):
     width_{width},
     height_{height},
     center_{center}
   {
-    if (width <= 0.0 || height <= 0.0)
+    if (width <= 0.0
+      || height <= 0.0)
     {
       throw std::invalid_argument("Rectangle: width and height must be positive");
     }
@@ -31,7 +35,7 @@ public:
     return {width_, height_, center_};
   }
 
-  void move(const point_t &p) override
+  void move(const point_t& p) override
   {
     center_ = p;
   }
@@ -63,7 +67,7 @@ private:
 class Square: public Shape
 {
 public:
-  Square(double side, const point_t &center):
+  Square(double side, const point_t& center):
     side_{side},
     center_{center}
   {
@@ -73,8 +77,8 @@ public:
     }
   }
 
-  // Creates a square from its left bottom corner
-  static Square fromCorner(double side, const point_t &leftBottom)
+  // Creates a square from its left bottom corner.
+  static Square fromCorner(double side, const point_t& leftBottom)
   {
     return Square(side, {leftBottom.x + side / 2.0, leftBottom.y + side / 2.0});
   }
@@ -89,7 +93,7 @@ public:
     return {side_, side_, center_};
   }
 
-  void move(const point_t &p) override
+  void move(const point_t& p) override
   {
     center_ = p;
   }
@@ -119,12 +123,13 @@ private:
 class Ring: public Shape
 {
 public:
-  Ring(double outerRadius, double innerRadius, const point_t &center):
+  Ring(double outerRadius, double innerRadius, const point_t& center):
     outerR_{outerRadius},
     innerR_{innerRadius},
     center_{center}
   {
-    if (innerRadius <= 0.0 || outerRadius <= innerRadius)
+    if (innerRadius <= 0.0
+      || outerRadius <= innerRadius)
     {
       throw std::invalid_argument("Ring: need 0 < inner radius < outer radius");
     }
@@ -140,7 +145,7 @@ public:
     return {2.0 * outerR_, 2.0 * outerR_, center_};
   }
 
-  void move(const point_t &p) override
+  void move(const point_t& p) override
   {
     center_ = p;
   }
@@ -167,31 +172,46 @@ private:
   point_t center_;
 };
 
-// Isotropic scaling relative to the point p:
-// move the center to p, scale, then move back with the factor applied.
-void isoScale(Shape *shape, const point_t &p, double k)
+void isoScale(Shape * shape, const point_t& p, double k)
 {
+  if (!shape)
+  {
+    throw std::invalid_argument("isoScale: null shape");
+  }
+  if (k <= 0.0)
+  {
+    throw std::invalid_argument("isoScale: scale factor must be positive");
+  }
   const point_t before{shape->getFrameRect().pos};
   shape->move(p);
-  const double dx{(before.x - p.x) * k};
-  const double dy{(before.y - p.y) * k};
   shape->scale(k);
-  shape->move(dx, dy);
+  shape->move((before.x - p.x) * k, (before.y - p.y) * k);
 }
 
-rectangle_t totalFrame(Shape *const *shapes, std::size_t n)
+rectangle_t totalFrame(Shape * const * shapes, std::size_t n)
 {
+  if (!shapes || n == 0)
+  {
+    return {0.0, 0.0, {0.0, 0.0}};
+  }
+
   double left{0.0};
   double right{0.0};
   double bottom{0.0};
   double top{0.0};
+
   for (std::size_t i{0}; i < n; ++i)
   {
+    if (!shapes[i])
+    {
+      continue;
+    }
     const rectangle_t r{shapes[i]->getFrameRect()};
     const double l{r.pos.x - r.width / 2.0};
     const double rr{r.pos.x + r.width / 2.0};
     const double b{r.pos.y - r.height / 2.0};
     const double t{r.pos.y + r.height / 2.0};
+
     if (i == 0)
     {
       left = l;
@@ -207,20 +227,25 @@ rectangle_t totalFrame(Shape *const *shapes, std::size_t n)
       top = std::max(top, t);
     }
   }
+
   return {right - left, top - bottom, {(left + right) / 2.0, (bottom + top) / 2.0}};
 }
 
-void printFrame(const rectangle_t &r)
+void printFrame(const rectangle_t& r)
 {
   std::cout << "width=" << r.width << " height=" << r.height;
   std::cout << " pos=(" << r.pos.x << ", " << r.pos.y << ")\n";
 }
 
-void report(Shape *const *shapes, std::size_t n)
+void report(Shape * const * shapes, std::size_t n)
 {
   double sum{0.0};
   for (std::size_t i{0}; i < n; ++i)
   {
+    if (!shapes[i])
+    {
+      continue;
+    }
     const double area{shapes[i]->getArea()};
     sum += area;
     std::cout << "Shape " << i + 1 << ": area = " << area << ", frame: ";
@@ -231,8 +256,12 @@ void report(Shape *const *shapes, std::size_t n)
   printFrame(totalFrame(shapes, n));
 }
 
-void freeShapes(Shape **shapes, std::size_t n)
+void freeShapes(Shape ** shapes, std::size_t n)
 {
+  if (!shapes)
+  {
+    return;
+  }
   for (std::size_t i{0}; i < n; ++i)
   {
     delete shapes[i];
@@ -243,7 +272,7 @@ void freeShapes(Shape **shapes, std::size_t n)
 int main()
 {
   const std::size_t N{5};
-  Shape *shapes[N]{};
+  Shape * shapes[N]{};
 
   try
   {
@@ -253,12 +282,15 @@ int main()
     shapes[3] = new Ring(3.0, 1.0, {2.0, -5.0});
     shapes[4] = new Ring(2.0, 1.5, {-6.0, 4.0});
   }
-  catch (const std::exception &e)
+  catch (const std::exception& e)
   {
     std::cerr << "Cannot create shape: " << e.what() << "\n";
     freeShapes(shapes, N);
     return 1;
   }
+
+  std::cout << "Before scaling:\n";
+  report(shapes, N);
 
   point_t p{0.0, 0.0};
   double k{0.0};
@@ -275,12 +307,18 @@ int main()
     return 1;
   }
 
-  std::cout << "Before scaling:\n";
-  report(shapes, N);
-
-  for (std::size_t i{0}; i < N; ++i)
+  try
   {
-    isoScale(shapes[i], p, k);
+    for (std::size_t i{0}; i < N; ++i)
+    {
+      isoScale(shapes[i], p, k);
+    }
+  }
+  catch (const std::exception& e)
+  {
+    std::cerr << "Scaling failed: " << e.what() << "\n";
+    freeShapes(shapes, N);
+    return 1;
   }
 
   std::cout << "After scaling:\n";
