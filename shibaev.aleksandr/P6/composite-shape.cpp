@@ -6,7 +6,7 @@
 namespace shibaev {
   void CompositeShape::preappend(Shape* shape)
   {
-    Shape** temp = new Shape*[size_ + 1];
+    Shape** const temp = new Shape*[size_ + 1];
     temp[0] = shape;
     for (std::size_t i = 1; i < size_ + 1; ++i) {
       temp[i] = shapes_[i - 1];
@@ -18,7 +18,7 @@ namespace shibaev {
 
   void CompositeShape::append(Shape* shape)
   {
-    Shape** temp = new Shape*[size_ + 1];
+    Shape** const temp = new Shape*[size_ + 1];
     for (std::size_t i = 0; i < size_; ++i) {
       temp[i] = shapes_[i];
     }
@@ -33,7 +33,7 @@ namespace shibaev {
     if (index > size_) {
       throw std::out_of_range("Index out of range");
     }
-    Shape** temp = new Shape*[size_ + 1];
+    Shape** const temp = new Shape*[size_ + 1];
     temp[index] = shape;
     for (std::size_t i = 0; i < size_ + 1; ++i) {
       if (i < index) {
@@ -116,7 +116,7 @@ namespace shibaev {
     if (index >= size_) {
       throw std::out_of_range("Index out of range");
     }
-    Shape** temp = new Shape*[size_ - 1];
+    Shape** const temp = new Shape*[size_ - 1];
     for (std::size_t i = 0; i < size_ - 1; ++i) {
       if (i < index) {
         temp[i] = shapes_[i];

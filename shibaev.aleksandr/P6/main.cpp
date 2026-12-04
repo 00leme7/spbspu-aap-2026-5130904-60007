@@ -1,7 +1,7 @@
 #include "composite-shape.hpp"
-#include "diamond.hpp"
-#include "ellipse.hpp"
-#include "rectangle.hpp"
+#include "../common/diamond.hpp"
+#include "../common/ellipse.hpp"
+#include "../common/rectangle.hpp"
 
 #include <cstddef>
 #include <exception>
@@ -78,16 +78,16 @@ void shibaev::printFrame(const rectangle_t& frame)
 
 void shibaev::resultCout(const CompositeShape& shapes)
 {
-  double sumArea = 0.0;
+  double sum_area = 0.0;
 
   std::cout << "Area:\n";
   for (std::size_t i = 0; i < shapes.size(); ++i) {
     const double area = shapes.at(i).getArea();
     std::cout << "  Shape " << i + 1 << ": " << area << '\n';
-    sumArea += area;
+    sum_area += area;
   }
 
-  std::cout << "Sum Area: " << sumArea << '\n';
+  std::cout << "Sum Area: " << sum_area << '\n';
   std::cout << "Frame Rectangle:\n";
 
   for (std::size_t i = 0; i < shapes.size(); ++i) {
