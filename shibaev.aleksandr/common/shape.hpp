@@ -3,10 +3,8 @@
 
 #include "base-types.hpp"
 
-namespace shibaev
-{
-  class Shape
-  {
+namespace shibaev {
+  class Shape {
   public:
     virtual double getArea() const = 0;
     virtual rectangle_t getFrameRect() const = 0;
@@ -14,6 +12,7 @@ namespace shibaev
     virtual void move(double, double) = 0;
     virtual void scale(double) = 0;
     virtual ~Shape() = default;
+    virtual Shape* clone() const = 0;
   };
 }
 

@@ -3,10 +3,8 @@
 
 #include "shape.hpp"
 
-namespace shibaev
-{
-  class Ellipse: public Shape
-  {
+namespace shibaev {
+  class Ellipse: public Shape {
   public:
     Ellipse(double width, double height, point_t pos);
     double getArea() const override;
@@ -15,6 +13,7 @@ namespace shibaev
     void move(double, double) override;
     void scale(double) override;
     ~Ellipse() override = default;
+    Ellipse* clone() const override;
   private:
     double width_;
     double height_;

@@ -3,10 +3,8 @@
 
 #include "shape.hpp"
 
-namespace shibaev
-{
-  class Diamond: public Shape
-  {
+namespace shibaev {
+  class Diamond: public Shape {
   public:
     Diamond(double diagonal1, double diagonal2, point_t pos);
     double getArea() const override;
@@ -15,6 +13,7 @@ namespace shibaev
     void move(double, double) override;
     void scale(double) override;
     ~Diamond() override = default;
+    Diamond* clone() const override;
   private:
     double diagonal1_;
     double diagonal2_;
