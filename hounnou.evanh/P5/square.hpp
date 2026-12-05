@@ -3,7 +3,7 @@
 
 #include "rectangle.hpp"
 
-class Square : public Rectangle {
+class Square: public Rectangle {
 public:
   Square(double side, point_t position);
 };
