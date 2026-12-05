@@ -8,7 +8,7 @@ namespace geometry
   class Ellipse: public Shape
   {
   public:
-    Ellipse(double radiusX, double radiusY, const point_t &center);
+    Ellipse(double radius_x, double radius_y, const point_t &center);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;
@@ -18,8 +18,8 @@ namespace geometry
 
   private:
     point_t center_;
-    double radiusX_;
-    double radiusY_;
+    double radius_x_;
+    double radius_y_;
   };
 }
 

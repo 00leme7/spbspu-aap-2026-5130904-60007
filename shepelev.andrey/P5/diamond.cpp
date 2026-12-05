@@ -7,10 +7,10 @@ namespace
   constexpr double diagonalsAreaRatio = 0.5;
 }
 
-geometry::Diamond::Diamond(double diagonalX, double diagonalY, const point_t &center):
-  frame_{diagonalX, diagonalY, center}
+geometry::Diamond::Diamond(double diagonal_x, double diagonal_y, const point_t &center):
+  frame_{diagonal_x, diagonal_y, center}
 {
-  if ((diagonalX <= 0.0) || (diagonalY <= 0.0))
+  if ((diagonal_x <= 0.0) || (diagonal_y <= 0.0))
   {
     throw std::invalid_argument("Diamond: diagonals must be positive");
   }

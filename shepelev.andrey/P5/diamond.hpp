@@ -8,7 +8,7 @@ namespace geometry
   class Diamond: public Shape
   {
   public:
-    Diamond(double diagonalX, double diagonalY, const point_t &center);
+    Diamond(double diagonal_x, double diagonal_y, const point_t &center);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;

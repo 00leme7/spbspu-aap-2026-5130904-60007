@@ -62,15 +62,15 @@ namespace
 
   void printInfo(const ShapePtr *shapes, std::size_t count)
   {
-    double totalArea = 0.0;
+    double total_area = 0.0;
     for (std::size_t i = 0; i < count; ++i)
     {
       const double area = shapes[i]->getArea();
-      totalArea += area;
+      total_area += area;
       std::cout << "Shape [" << i << "]: area=" << area << "; frame: ";
       printFrame(shapes[i]->getFrameRect());
     }
-    std::cout << "Total area: " << totalArea << '\n';
+    std::cout << "Total area: " << total_area << '\n';
     std::cout << "Total frame: ";
     printFrame(getTotalFrame(shapes, count));
   }
