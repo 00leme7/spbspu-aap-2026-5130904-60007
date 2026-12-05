@@ -7,7 +7,7 @@ namespace {
   constexpr double pi = 3.14159265358979323846;
   constexpr double zero = 0.0;
   constexpr double diameter_multiplier = 2.0;
-} // namespace
+}
 
 Ring::Ring(double outer_radius, double inner_radius, point_t position):
   outer_radius_(outer_radius),

@@ -42,7 +42,7 @@ namespace {
   constexpr double ring2_inner_radius = 1.5;
   constexpr double ring2_x = -5.0;
   constexpr double ring2_y = 3.0;
-} // namespace
+}
 
 void printShape(const Shape &shape)
 {
