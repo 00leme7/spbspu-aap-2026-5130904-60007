@@ -120,12 +120,10 @@ int main()
     constexpr geometry::point_t ellipseCenter = {-4.0, -2.0};
 
     constexpr std::size_t count = 3;
-    const ShapePtr shapes[count] =
-    {
-      std::make_unique< geometry::Rectangle >(rectangleWidth, rectangleHeight, rectangleCenter),
-      std::make_unique< geometry::Diamond >(diamondDiagonalX, diamondDiagonalY, diamondCenter),
-      std::make_unique< geometry::Ellipse >(ellipseRadiusX, ellipseRadiusY, ellipseCenter),
-    };
+    ShapePtr shapes[count];
+    shapes[0] = std::make_unique< geometry::Rectangle >(rectangleWidth, rectangleHeight, rectangleCenter);
+    shapes[1] = std::make_unique< geometry::Diamond >(diamondDiagonalX, diamondDiagonalY, diamondCenter);
+    shapes[2] = std::make_unique< geometry::Ellipse >(ellipseRadiusX, ellipseRadiusY, ellipseCenter);
     return run(shapes, count);
   }
   catch (const std::exception &e)
