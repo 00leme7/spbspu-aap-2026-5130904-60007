@@ -1,7 +1,7 @@
-#include <composite-shape.hpp>
-#include <rectangle.hpp>
-#include <ring.hpp>
-#include <square.hpp>
+#include "composite-shape.hpp"
+#include "rectangle.hpp"
+#include "ring.hpp"
+#include "square.hpp"
 
 #include <cassert>
 #include <iostream>
