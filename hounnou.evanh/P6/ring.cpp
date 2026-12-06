@@ -1,4 +1,4 @@
-#include "ring.hpp"
+#include "../common/ring.hpp"
 
 #include <cmath>
 #include <stdexcept>
