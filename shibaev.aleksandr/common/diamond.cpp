@@ -1,15 +1,13 @@
 #include "diamond.hpp"
 #include <stdexcept>
 
-namespace shibaev
-{
+namespace shibaev {
   Diamond::Diamond(double diagonal1, double diagonal2, point_t pos):
     diagonal1_(diagonal1),
     diagonal2_(diagonal2),
     pos_(pos)
   {
-    if (diagonal1 <= 0 || diagonal2 <= 0)
-    {
+    if (diagonal1 <= 0 || diagonal2 <= 0) {
       throw std::invalid_argument("Diamond diagonals must be positive");
     }
   }
@@ -39,11 +37,15 @@ namespace shibaev
 
   void Diamond::scale(double s)
   {
-    if (s <= 0)
-    {
+    if (s <= 0) {
       throw std::invalid_argument("Scale factor must be positive");
     }
     diagonal1_ *= s;
     diagonal2_ *= s;
+  }
+
+  Diamond* Diamond::clone() const
+  {
+    return new Diamond(*this);
   }
 }
