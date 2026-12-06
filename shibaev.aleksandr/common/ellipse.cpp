@@ -1,15 +1,13 @@
 #include "ellipse.hpp"
 #include <stdexcept>
 
-namespace shibaev
-{
+namespace shibaev {
   Ellipse::Ellipse(double width, double height, point_t pos):
     width_(width),
     height_(height),
     pos_(pos)
   {
-    if (width <= 0 || height <= 0)
-    {
+    if (width <= 0 || height <= 0) {
       throw std::invalid_argument("Ellipse width and height must be positive");
     }
   }
@@ -40,11 +38,15 @@ namespace shibaev
 
   void Ellipse::scale(double s)
   {
-    if (s <= 0)
-    {
+    if (s <= 0) {
       throw std::invalid_argument("Scale factor must be positive");
     }
     width_ *= s;
     height_ *= s;
+  }
+
+  Ellipse* Ellipse::clone() const
+  {
+    return new Ellipse(*this);
   }
 }
