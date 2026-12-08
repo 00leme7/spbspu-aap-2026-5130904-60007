@@ -17,7 +17,7 @@ public:
 
   void scale(double factor) override;
 
-  Shape* clone() const override;
+  Shape *clone() const override;
 
 private:
   double outer_radius_;

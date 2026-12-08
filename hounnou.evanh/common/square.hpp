@@ -7,8 +7,7 @@ class Square : public Rectangle {
 public:
   Square(double side, point_t position);
 
-  Shape* clone() const override;
+  Shape *clone() const override;
 };
 
 #endif
-

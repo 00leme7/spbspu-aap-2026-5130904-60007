@@ -7,11 +7,10 @@ namespace {
 constexpr double pi = 3.14159265358979323846;
 constexpr double zero = 0.0;
 constexpr double diameter_multiplier = 2.0;
-}
+} // namespace
 
 Ring::Ring(double outer_radius, double inner_radius, point_t position)
-    : outer_radius_(outer_radius),
-      inner_radius_(inner_radius),
+    : outer_radius_(outer_radius), inner_radius_(inner_radius),
       position_(position) {
   if (outer_radius <= zero || inner_radius <= zero ||
       inner_radius >= outer_radius) {
@@ -20,8 +19,7 @@ Ring::Ring(double outer_radius, double inner_radius, point_t position)
 }
 
 double Ring::getArea() const {
-  return pi * (outer_radius_ * outer_radius_ -
-               inner_radius_ * inner_radius_);
+  return pi * (outer_radius_ * outer_radius_ - inner_radius_ * inner_radius_);
 }
 
 rectangle_t Ring::getFrameRect() const {
@@ -29,9 +27,7 @@ rectangle_t Ring::getFrameRect() const {
           diameter_multiplier * outer_radius_, position_};
 }
 
-void Ring::move(point_t position) {
-  position_ = position;
-}
+void Ring::move(point_t position) { position_ = position; }
 
 void Ring::move(double dx, double dy) {
   position_.x += dx;
@@ -47,6 +43,4 @@ void Ring::scale(double factor) {
   inner_radius_ *= factor;
 }
 
-Shape* Ring::clone() const {
-  return new Ring(*this);
-}
+Shape *Ring::clone() const { return new Ring(*this); }
