@@ -10,18 +10,6 @@
 
 int main()
 {
-  yilman::point_t center = {0.0, 0.0};
-  double factor = 0.0;
-  std::cin >> center.x >> center.y >> factor;
-  if (!std::cin) {
-    std::cerr << "Error: expected point (x y) and scale factor\n";
-    return 1;
-  }
-  if (factor <= 0.0) {
-    std::cerr << "Error: scale factor must be positive\n";
-    return 1;
-  }
-
   constexpr std::size_t size = 3;
   yilman::Shape *shapes[size] = {nullptr, nullptr, nullptr};
   int status = 0;
@@ -32,9 +20,21 @@ int main()
 
     std::cout << "Before scaling:\n";
     yilman::printShapes(std::cout, shapes, size);
-    yilman::scaleShapes(shapes, size, center, factor);
-    std::cout << "After scaling:\n";
-    yilman::printShapes(std::cout, shapes, size);
+
+    yilman::point_t center = {0.0, 0.0};
+    double factor = 0.0;
+    std::cin >> center.x >> center.y >> factor;
+    if (!std::cin) {
+      std::cerr << "Error: expected point (x y) and scale factor\n";
+      status = 1;
+    } else if (factor <= 0.0) {
+      std::cerr << "Error: scale factor must be positive\n";
+      status = 1;
+    } else {
+      yilman::scaleShapes(shapes, size, center, factor);
+      std::cout << "After scaling:\n";
+      yilman::printShapes(std::cout, shapes, size);
+    }
   } catch (const std::exception &e) {
     std::cerr << "Error: " << e.what() << "\n";
     status = 2;
