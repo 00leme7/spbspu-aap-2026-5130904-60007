@@ -47,3 +47,8 @@ void sopin::Ellipse::scale(double factor)
   radius_x_ *= factor;
   radius_y_ *= factor;
 }
+
+sopin::Ellipse* sopin::Ellipse::clone() const
+{
+  return new Ellipse(*this);
+}

@@ -42,3 +42,8 @@ void sopin::Rectangle::scale(double factor)
   width_ *= factor;
   height_ *= factor;
 }
+
+sopin::Rectangle* sopin::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

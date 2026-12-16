@@ -13,6 +13,7 @@ namespace sopin
     virtual void move(const point_t& pos) = 0;
     virtual void move(double dx, double dy) = 0;
     virtual void scale(double factor) = 0;
+    virtual Shape* clone() const = 0;
   };
 }
 
