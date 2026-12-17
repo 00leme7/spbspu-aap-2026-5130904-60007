@@ -3,7 +3,7 @@
 
 #include <cstddef>
 
-#include <shape.hpp>
+#include "../common/shape.hpp"
 
 namespace devret
 {

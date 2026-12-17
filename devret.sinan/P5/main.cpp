@@ -2,12 +2,12 @@
 #include <iostream>
 #include <stdexcept>
 
-#include <base-types.hpp>
-#include <rectangle.hpp>
-#include <ring.hpp>
-#include <shape-utils.hpp>
-#include <shape.hpp>
-#include <square.hpp>
+#include "../common/base-types.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/ring.hpp"
+#include "../common/shape-utils.hpp"
+#include "../common/shape.hpp"
+#include "../common/square.hpp"
 
 int main()
 {

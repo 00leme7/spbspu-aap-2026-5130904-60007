@@ -3,11 +3,11 @@
 #include <stdexcept>
 #include <utility>
 
-#include <base-types.hpp>
-#include <rectangle.hpp>
-#include <ring.hpp>
-#include <shape-utils.hpp>
-#include <square.hpp>
+#include "../common/base-types.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/ring.hpp"
+#include "../common/shape-utils.hpp"
+#include "../common/square.hpp"
 
 #include "composite-shape.hpp"
 
