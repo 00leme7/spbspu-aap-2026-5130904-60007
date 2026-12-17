@@ -43,4 +43,9 @@ namespace devret
     }
     side_ *= factor;
   }
+
+  Shape *Square::clone() const
+  {
+    return new Square(*this);
+  }
 }

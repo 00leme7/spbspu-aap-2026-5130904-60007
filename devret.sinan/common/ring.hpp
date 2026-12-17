@@ -1,24 +1,26 @@
-#ifndef SQUARE_HPP
-#define SQUARE_HPP
+#ifndef RING_HPP
+#define RING_HPP
 
 #include "base-types.hpp"
 #include "shape.hpp"
 
 namespace devret
 {
-  class Square: public Shape
+  class Ring: public Shape
   {
   public:
-    Square(const point_t &pos, double side);
+    Ring(const point_t &pos, double outer_radius, double inner_radius);
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t &target) override;
     void move(double delta_x, double delta_y) override;
     void scale(double factor) override;
+    Shape *clone() const override;
 
   private:
     point_t pos_;
-    double side_;
+    double outer_radius_;
+    double inner_radius_;
   };
 }
 

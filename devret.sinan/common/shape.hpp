@@ -13,6 +13,7 @@ namespace devret
     virtual void move(const point_t &target) = 0;
     virtual void move(double delta_x, double delta_y) = 0;
     virtual void scale(double factor) = 0;
+    virtual Shape *clone() const = 0;
   };
 }
 
