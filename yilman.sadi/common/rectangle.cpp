@@ -11,6 +11,11 @@ yilman::Rectangle::Rectangle(const point_t &pos, double width, double height):
   }
 }
 
+yilman::Shape *yilman::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}
+
 double yilman::Rectangle::getArea() const
 {
   return width_ * height_;

@@ -10,6 +10,11 @@ yilman::Square::Square(const point_t &pos, double side):
   }
 }
 
+yilman::Shape *yilman::Square::clone() const
+{
+  return new Square(*this);
+}
+
 double yilman::Square::getArea() const
 {
   return side_ * side_;

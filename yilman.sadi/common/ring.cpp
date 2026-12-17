@@ -15,6 +15,11 @@ yilman::Ring::Ring(const point_t &pos, double outer_radius, double inner_radius)
   }
 }
 
+yilman::Shape *yilman::Ring::clone() const
+{
+  return new Ring(*this);
+}
+
 double yilman::Ring::getArea() const
 {
   return pi * (outer_radius_ * outer_radius_ - inner_radius_ * inner_radius_);

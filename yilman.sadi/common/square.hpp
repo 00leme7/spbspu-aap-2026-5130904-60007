@@ -7,6 +7,7 @@ namespace yilman {
   class Square final: public Shape {
   public:
     Square(const point_t &pos, double side);
+    Shape *clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t &pos) override;
