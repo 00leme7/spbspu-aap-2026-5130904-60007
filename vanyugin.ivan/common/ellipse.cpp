@@ -45,3 +45,8 @@ void vanyugin::Ellipse::scale(double factor)
   rx_ *= factor;
   ry_ *= factor;
 }
+
+Shape* vanyugin::Ellipse::clone() const
+{
+  return new Ellipse(*this);
+}

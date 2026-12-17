@@ -9,7 +9,9 @@ vanyugin::Triangle::Triangle(const point_t& a, const point_t& b, const point_t& 
   c_(c)
 {
   constexpr double eps = 1e-9;
-  if (getArea() <= eps)
+  constexpr double half = 0.5;
+  const double det = (b_.x - a_.x) * (c_.y - a_.y) - (c_.x - a_.x) * (b_.y - a_.y);
+  if (half * std::abs(det) <= eps)
   {
     throw std::invalid_argument("Triangle vertices must not be collinear");
   }
@@ -73,4 +75,9 @@ point_t vanyugin::Triangle::getCenter() const
 {
   constexpr double vertices_count = 3.0;
   return {(a_.x + b_.x + c_.x) / vertices_count, (a_.y + b_.y + c_.y) / vertices_count};
+}
+
+Shape* vanyugin::Triangle::clone() const
+{
+  return new Triangle(*this);
 }

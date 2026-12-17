@@ -40,3 +40,8 @@ void vanyugin::Rectangle::scale(double factor)
   rect_.width *= factor;
   rect_.height *= factor;
 }
+
+Shape* vanyugin::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}
