@@ -1,47 +1,60 @@
+#include <cstddef>
 #include <iostream>
+#include <stdexcept>
 
-namespace hounnou {
+namespace hounnou
+{
+  class SumDuplicateCounter
+  {
+  public:
+    SumDuplicateCounter():
+      previous1_(0),
+      previous2_(0),
+      count_(0),
+      matches_(0)
+    {}
+
+    void operator()(int value)
+    {
+      if (count_ >= 2)
+      {
+        const long long sum = static_cast<long long>(previous1_) + previous2_;
+        if (static_cast<long long>(value) == sum)
+        {
+          ++matches_;
+        }
+      }
+
+      previous1_ = previous2_;
+      previous2_ = value;
+      ++count_;
+    }
+
+    std::size_t operator()() const
+    {
+      if (count_ < 3)
+      {
+        throw std::runtime_error("Not enough data");
+      }
+
+      return matches_;
+    }
+
+  private:
+    int previous1_;
+    int previous2_;
+    std::size_t count_;
+    std::size_t matches_;
+  };
+
   int processSequence()
   {
-    int prev1{0};
-    int prev2{0};
-    int current{0};
-    int count{0};
-    int total_count{0};
+    SumDuplicateCounter counter;
+    int value = 0;
 
-    if (!(std::cin >> prev1))
+    while (std::cin >> value && value != 0)
     {
-      std::cerr << "Incorrect input" << '\n';
-      return 1;
-    }
-    if (prev1 == 0)
-    {
-      std::cerr << "Not enough data" << '\n';
-      return 2;
-    }
-    total_count = 1;
-
-    if (!(std::cin >> prev2))
-    {
-      std::cerr << "Incorrect input" << '\n';
-      return 1;
-    }
-    if (prev2 == 0)
-    {
-      std::cerr << "Not enough data" << '\n';
-      return 2;
-    }
-    total_count = 2;
-
-    while (std::cin >> current && current != 0)
-    {
-      ++total_count;
-      if (current == prev1 + prev2)
-      {
-        ++count;
-      }
-      prev1 = prev2;
-      prev2 = current;
+      counter(value);
     }
 
     if (!std::cin)
@@ -50,13 +63,16 @@ namespace hounnou {
       return 1;
     }
 
-    if (total_count < 3)
+    try
+    {
+      std::cout << counter() << '\n';
+    }
+    catch (const std::runtime_error &)
     {
       std::cerr << "Not enough data" << '\n';
       return 2;
     }
 
-    std::cout << count << '\n';
     return 0;
   }
 }
