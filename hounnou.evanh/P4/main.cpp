@@ -91,17 +91,17 @@ namespace hounnou {
 
     void swap(ASCIIString& other) noexcept
     {
-      char* const temporaryData = data_;
+      char* const temporary_data = data_;
       data_ = other.data_;
-      other.data_ = temporaryData;
+      other.data_ = temporary_data;
 
-      const std::size_t temporarySize = size_;
+      const std::size_t temporary_size = size_;
       size_ = other.size_;
-      other.size_ = temporarySize;
+      other.size_ = temporary_size;
 
-      const std::size_t temporaryCapacity = capacity_;
+      const std::size_t temporary_capacity = capacity_;
       capacity_ = other.capacity_;
-      other.capacity_ = temporaryCapacity;
+      other.capacity_ = temporary_capacity;
     }
 
     std::size_t size() const noexcept
@@ -231,29 +231,29 @@ namespace hounnou {
     }
 
   private:
-    void reserve(std::size_t requiredCapacity)
+    void reserve(std::size_t required_capacity)
     {
-      if (requiredCapacity <= capacity_) {
+      if (required_capacity <= capacity_) {
         return;
       }
 
-      std::size_t newCapacity = capacity_ == 0 ? 1 : capacity_;
+      std::size_t new_capacity = capacity_ == 0 ? 1 : capacity_;
 
-      while (newCapacity < requiredCapacity) {
-        newCapacity += (newCapacity + 1) / 2;
+      while (new_capacity < required_capacity) {
+        new_capacity += (new_capacity + 1) / 2;
       }
 
-      char* const newData = new char[newCapacity + 1];
+      char* const new_data = new char[new_capacity + 1];
 
       for (std::size_t i = 0; i < size_; ++i) {
-        newData[i] = data_[i];
+        new_data[i] = data_[i];
       }
 
-      newData[size_] = '\0';
+      new_data[size_] = '\0';
 
       delete[] data_;
-      data_ = newData;
-      capacity_ = newCapacity;
+      data_ = new_data;
+      capacity_ = new_capacity;
     }
 
     char* data_;
@@ -266,14 +266,14 @@ namespace hounnou {
     return std::isspace(static_cast< unsigned char >(character)) != 0;
   }
 
-  std::vector< ASCIIString > readWords(std::istream& input, bool (*const isSeparator)(char))
+  std::vector< ASCIIString > readWords(std::istream& input, bool (*const is_separator)(char))
   {
     std::vector< ASCIIString > words;
     ASCIIString word;
     char character = '\0';
 
     while (input.get(character)) {
-      if (isSeparator(character)) {
+      if (is_separator(character)) {
         if (!word.empty()) {
           words.push_back(std::move(word));
           word = ASCIIString();
@@ -292,8 +292,8 @@ namespace hounnou {
 
   int hasRepeatingChars(const ASCIIString& str)
   {
-    const int maxChars = 256;
-    bool seen[maxChars] = {false};
+    const int max_chars = 256;
+    bool seen[max_chars] = {false};
 
     for (std::size_t i = 0; i < str.size(); ++i) {
       const unsigned char character = static_cast< unsigned char >(str[i]);
@@ -312,6 +312,11 @@ namespace hounnou {
 int main()
 {
   const std::vector< hounnou::ASCIIString > words = hounnou::readWords(std::cin, hounnou::isWordSeparator);
+
+  if (words.empty()) {
+    std::cerr << "Error: no words provided." << '\n';
+    return 1;
+  }
 
   for (std::size_t i = 0; i < words.size(); ++i) {
     std::cout << hounnou::hasRepeatingChars(words[i]) << '\n';
