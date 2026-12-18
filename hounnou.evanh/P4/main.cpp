@@ -1,27 +1,33 @@
+#include <cctype>
 #include <cstddef>
 #include <iostream>
 #include <istream>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 namespace hounnou {
   class ASCIIString {
   public:
     ASCIIString():
       data_(new char[1]),
-      size_(0)
+      size_(0),
+      capacity_(0)
     {
       data_[0] = '\0';
     }
 
     ASCIIString(const char* str):
       data_(nullptr),
-      size_(0)
+      size_(0),
+      capacity_(0)
     {
       while (str[size_] != '\0') {
         ++size_;
       }
 
-      data_ = new char[size_ + 1];
+      capacity_ = size_;
+      data_ = new char[capacity_ + 1];
 
       for (std::size_t i = 0; i < size_; ++i) {
         data_[i] = str[i];
@@ -32,7 +38,8 @@ namespace hounnou {
 
     ASCIIString(const ASCIIString& other):
       data_(new char[other.size_ + 1]),
-      size_(other.size_)
+      size_(other.size_),
+      capacity_(other.size_)
     {
       for (std::size_t i = 0; i < size_; ++i) {
         data_[i] = other.data_[i];
@@ -43,10 +50,12 @@ namespace hounnou {
 
     ASCIIString(ASCIIString&& other) noexcept:
       data_(other.data_),
-      size_(other.size_)
+      size_(other.size_),
+      capacity_(other.capacity_)
     {
       other.data_ = nullptr;
       other.size_ = 0;
+      other.capacity_ = 0;
     }
 
     ~ASCIIString()
@@ -70,9 +79,11 @@ namespace hounnou {
         delete[] data_;
         data_ = other.data_;
         size_ = other.size_;
+        capacity_ = other.capacity_;
 
         other.data_ = nullptr;
         other.size_ = 0;
+        other.capacity_ = 0;
       }
 
       return *this;
@@ -80,18 +91,27 @@ namespace hounnou {
 
     void swap(ASCIIString& other) noexcept
     {
-      char* const temporary_data = data_;
+      char* const temporaryData = data_;
       data_ = other.data_;
-      other.data_ = temporary_data;
+      other.data_ = temporaryData;
 
-      const std::size_t temporary_size = size_;
+      const std::size_t temporarySize = size_;
       size_ = other.size_;
-      other.size_ = temporary_size;
+      other.size_ = temporarySize;
+
+      const std::size_t temporaryCapacity = capacity_;
+      capacity_ = other.capacity_;
+      other.capacity_ = temporaryCapacity;
     }
 
     std::size_t size() const noexcept
     {
       return size_;
+    }
+
+    std::size_t capacity() const noexcept
+    {
+      return capacity_;
     }
 
     bool empty() const noexcept
@@ -158,23 +178,15 @@ namespace hounnou {
         throw std::out_of_range("Insert position out of range");
       }
 
-      char* const new_data = new char[size_ + 2];
+      reserve(size_ + 1);
 
-      for (std::size_t i = 0; i < position; ++i) {
-        new_data[i] = data_[i];
+      for (std::size_t i = size_; i > position; --i) {
+        data_[i] = data_[i - 1];
       }
 
-      new_data[position] = character;
-
-      for (std::size_t i = position; i < size_; ++i) {
-        new_data[i + 1] = data_[i];
-      }
-
+      data_[position] = character;
       ++size_;
-      new_data[size_] = '\0';
-
-      delete[] data_;
-      data_ = new_data;
+      data_[size_] = '\0';
     }
 
     void insert(std::size_t position, const char* str)
@@ -183,30 +195,21 @@ namespace hounnou {
         throw std::out_of_range("Insert position out of range");
       }
 
-      std::size_t length = 0;
-      while (str[length] != '\0') {
-        ++length;
-      }
+      const ASCIIString inserted(str);
+      const std::size_t length = inserted.size_;
 
-      char* const new_data = new char[size_ + length + 1];
+      reserve(size_ + length);
 
-      for (std::size_t i = 0; i < position; ++i) {
-        new_data[i] = data_[i];
+      for (std::size_t i = size_; i > position; --i) {
+        data_[i + length - 1] = data_[i - 1];
       }
 
       for (std::size_t i = 0; i < length; ++i) {
-        new_data[position + i] = str[i];
-      }
-
-      for (std::size_t i = position; i < size_; ++i) {
-        new_data[i + length] = data_[i];
+        data_[position + i] = inserted.data_[i];
       }
 
       size_ += length;
-      new_data[size_] = '\0';
-
-      delete[] data_;
-      data_ = new_data;
+      data_[size_] = '\0';
     }
 
     void erase(std::size_t position, std::size_t count = 1)
@@ -228,35 +231,69 @@ namespace hounnou {
     }
 
   private:
+    void reserve(std::size_t requiredCapacity)
+    {
+      if (requiredCapacity <= capacity_) {
+        return;
+      }
+
+      std::size_t newCapacity = capacity_ == 0 ? 1 : capacity_;
+
+      while (newCapacity < requiredCapacity) {
+        newCapacity += (newCapacity + 1) / 2;
+      }
+
+      char* const newData = new char[newCapacity + 1];
+
+      for (std::size_t i = 0; i < size_; ++i) {
+        newData[i] = data_[i];
+      }
+
+      newData[size_] = '\0';
+
+      delete[] data_;
+      data_ = newData;
+      capacity_ = newCapacity;
+    }
+
     char* data_;
     std::size_t size_;
+    std::size_t capacity_;
   };
 
-  std::istream& getline(std::istream& input, ASCIIString& str)
+  bool isWordSeparator(char character)
   {
-    str = ASCIIString();
+    return std::isspace(static_cast< unsigned char >(character)) != 0;
+  }
 
+  std::vector< ASCIIString > readWords(std::istream& input, bool (*const isSeparator)(char))
+  {
+    std::vector< ASCIIString > words;
+    ASCIIString word;
     char character = '\0';
 
     while (input.get(character)) {
-      if (character == '\n') {
-        break;
+      if (isSeparator(character)) {
+        if (!word.empty()) {
+          words.push_back(std::move(word));
+          word = ASCIIString();
+        }
+      } else {
+        word.pushBack(character);
       }
-
-      str.pushBack(character);
     }
 
-    if (input.eof() && !str.empty()) {
-      input.clear(input.rdstate() & ~std::ios::failbit);
+    if (!word.empty()) {
+      words.push_back(std::move(word));
     }
 
-    return input;
+    return words;
   }
 
   int hasRepeatingChars(const ASCIIString& str)
   {
-    const int MAX_CHARS = 256;
-    bool seen[MAX_CHARS] = {false};
+    const int maxChars = 256;
+    bool seen[maxChars] = {false};
 
     for (std::size_t i = 0; i < str.size(); ++i) {
       const unsigned char character = static_cast< unsigned char >(str[i]);
@@ -274,15 +311,11 @@ namespace hounnou {
 
 int main()
 {
-  hounnou::ASCIIString input;
+  const std::vector< hounnou::ASCIIString > words = hounnou::readWords(std::cin, hounnou::isWordSeparator);
 
-  if (!hounnou::getline(std::cin, input)) {
-    std::cerr << "Input error" << '\n';
-    return 1;
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    std::cout << hounnou::hasRepeatingChars(words[i]) << '\n';
   }
-
-  const int result = hounnou::hasRepeatingChars(input);
-  std::cout << result << '\n';
 
   return 0;
 }
