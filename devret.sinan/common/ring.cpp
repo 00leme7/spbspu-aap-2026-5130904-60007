@@ -48,4 +48,9 @@ namespace devret
     outer_radius_ *= factor;
     inner_radius_ *= factor;
   }
+
+  Shape *Ring::clone() const
+  {
+    return new Ring(*this);
+  }
 }
