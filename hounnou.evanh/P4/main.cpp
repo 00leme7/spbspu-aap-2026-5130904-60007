@@ -80,11 +80,11 @@ namespace hounnou {
 
     void swap(ASCIIString& other) noexcept
     {
-      char* temporary_data = data_;
+      char* const temporary_data = data_;
       data_ = other.data_;
       other.data_ = temporary_data;
 
-      std::size_t temporary_size = size_;
+      const std::size_t temporary_size = size_;
       size_ = other.size_;
       other.size_ = temporary_size;
     }
@@ -127,14 +127,14 @@ namespace hounnou {
       return data_[index];
     }
 
-    const char* c_str() const noexcept
+    const char* cStr() const noexcept
     {
       return data_ == nullptr ? "" : data_;
     }
 
     const char* data() const noexcept
     {
-      return c_str();
+      return cStr();
     }
 
     char* data()
@@ -147,7 +147,7 @@ namespace hounnou {
       return data_;
     }
 
-    void push_back(char character)
+    void pushBack(char character)
     {
       insert(size_, character);
     }
@@ -158,7 +158,7 @@ namespace hounnou {
         throw std::out_of_range("Insert position out of range");
       }
 
-      char* new_data = new char[size_ + 2];
+      char* const new_data = new char[size_ + 2];
 
       for (std::size_t i = 0; i < position; ++i) {
         new_data[i] = data_[i];
@@ -188,7 +188,7 @@ namespace hounnou {
         ++length;
       }
 
-      char* new_data = new char[size_ + length + 1];
+      char* const new_data = new char[size_ + length + 1];
 
       for (std::size_t i = 0; i < position; ++i) {
         new_data[i] = data_[i];
@@ -243,7 +243,7 @@ namespace hounnou {
         break;
       }
 
-      str.push_back(character);
+      str.pushBack(character);
     }
 
     if (input.eof() && !str.empty()) {
