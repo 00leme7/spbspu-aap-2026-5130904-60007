@@ -13,22 +13,22 @@ namespace {
   constexpr double zero = 0.0;
   constexpr double one = 1.0;
 
-  constexpr std::size_t firstIndex = 0;
-  constexpr std::size_t firstFigureNumber = 1;
+  constexpr std::size_t first_index = 0;
+  constexpr std::size_t first_figure_number = 1;
 
-  constexpr double rectangleWidth = 4.0;
-  constexpr double rectangleHeight = 2.0;
-  constexpr double rectangleX = 1.0;
-  constexpr double rectangleY = 2.0;
+  constexpr double rectangle_width = 4.0;
+  constexpr double rectangle_height = 2.0;
+  constexpr double rectangle_x = 1.0;
+  constexpr double rectangle_y = 2.0;
 
-  constexpr double squareSide = 3.0;
-  constexpr double squareX = 4.0;
-  constexpr double squareY = 2.0;
+  constexpr double square_side = 3.0;
+  constexpr double square_x = 4.0;
+  constexpr double square_y = 2.0;
 
-  constexpr double ringOuterRadius = 5.0;
-  constexpr double ringInnerRadius = 2.0;
-  constexpr double ringX = 3.0;
-  constexpr double ringY = -2.0;
+  constexpr double ring_outer_radius = 5.0;
+  constexpr double ring_inner_radius = 2.0;
+  constexpr double ring_x = 3.0;
+  constexpr double ring_y = -2.0;
 }
 
 void printShape(const Shape& shape)
@@ -44,25 +44,25 @@ void printShape(const Shape& shape)
 
 void printAll(const CompositeShape& figures)
 {
-  double totalArea = zero;
+  double total_area = zero;
 
-  for (std::size_t i = firstIndex; i < figures.size(); ++i) {
-    std::cout << "\nFigure " << i + firstFigureNumber << ":\n";
+  for (std::size_t i = first_index; i < figures.size(); ++i) {
+    std::cout << "\nFigure " << i + first_figure_number << ":\n";
     printShape(figures.at(i));
-    totalArea += figures.at(i).getArea();
+    total_area += figures.at(i).getArea();
   }
 
-  std::cout << "\nTotal area: " << totalArea << '\n';
+  std::cout << "\nTotal area: " << total_area << '\n';
 }
 
-void scaleAll(CompositeShape& figures, point_t fixedPoint, double factor)
+void scaleAll(CompositeShape& figures, point_t fixed_point, double factor)
 {
-  for (std::size_t i = firstIndex; i < figures.size(); ++i) {
+  for (std::size_t i = first_index; i < figures.size(); ++i) {
     Shape& shape = figures.at(i);
     const rectangle_t frame = shape.getFrameRect();
 
-    const double dx = (factor - one) * (frame.pos.x - fixedPoint.x);
-    const double dy = (factor - one) * (frame.pos.y - fixedPoint.y);
+    const double dx = (factor - one) * (frame.pos.x - fixed_point.x);
+    const double dy = (factor - one) * (frame.pos.y - fixed_point.y);
 
     shape.move(dx, dy);
     shape.scale(factor);
@@ -74,20 +74,20 @@ int main()
   try {
     std::cout << std::fixed << std::setprecision(2);
 
-    const Rectangle rectangle(rectangleWidth, rectangleHeight, {rectangleX, rectangleY});
-    const Square square(squareSide, {squareX, squareY});
-    const Ring ring(ringOuterRadius, ringInnerRadius, {ringX, ringY});
+    const Rectangle rectangle(rectangle_width, rectangle_height, {rectangle_x, rectangle_y});
+    const Square square(square_side, {square_x, square_y});
+    const Ring ring(ring_outer_radius, ring_inner_radius, {ring_x, ring_y});
 
-    PolymorphicComposite innerComposite;
-    innerComposite.append(static_cast< const Shape& >(rectangle));
-    innerComposite.append(static_cast< const Shape& >(square));
+    PolymorphicComposite inner_composite;
+    inner_composite.append(static_cast< const Shape& >(rectangle));
+    inner_composite.append(static_cast< const Shape& >(square));
 
-    PolymorphicComposite outerComposite;
-    outerComposite.append(static_cast< const Shape& >(ring));
-    outerComposite.append(static_cast< const Shape& >(innerComposite));
+    PolymorphicComposite outer_composite;
+    outer_composite.append(static_cast< const Shape& >(ring));
+    outer_composite.append(static_cast< const Shape& >(inner_composite));
 
     CompositeShape figures;
-    figures.append(static_cast< const Shape& >(outerComposite));
+    figures.append(static_cast< const Shape& >(outer_composite));
     figures.append(static_cast< const Shape& >(rectangle));
 
     std::cout << "===== NESTED POLYMORPHIC COMPOSITES =====\n";
@@ -97,11 +97,12 @@ int main()
     std::cout << "\n===== BEFORE SCALING =====\n";
     printAll(figures);
 
-    point_t fixedPoint{};
+    point_t fixed_point{};
 
     std::cout << "\nEnter the fixed point (x y): ";
 
-    if (!(std::cin >> fixedPoint.x >> fixedPoint.y) || !std::isfinite(fixedPoint.x) || !std::isfinite(fixedPoint.y)) {
+    if (!(std::cin >> fixed_point.x >> fixed_point.y) || !std::isfinite(fixed_point.x)
+        || !std::isfinite(fixed_point.y)) {
       throw std::invalid_argument("Invalid point coordinates");
     }
 
@@ -113,7 +114,7 @@ int main()
       throw std::invalid_argument("Invalid scaling factor");
     }
 
-    scaleAll(figures, fixedPoint, factor);
+    scaleAll(figures, fixed_point, factor);
 
     std::cout << "\n===== AFTER SCALING =====\n";
     printAll(figures);

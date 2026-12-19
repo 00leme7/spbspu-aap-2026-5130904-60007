@@ -26,12 +26,12 @@ rectangle_t PolymorphicComposite::getFrameRect() const
     throw std::logic_error("Cannot get frame rectangle of an empty composite");
   }
 
-  const rectangle_t firstFrame = shapes_[0]->getFrameRect();
+  const rectangle_t first_frame = shapes_[0]->getFrameRect();
 
-  double minX = firstFrame.pos.x - firstFrame.width / divider;
-  double maxX = firstFrame.pos.x + firstFrame.width / divider;
-  double minY = firstFrame.pos.y - firstFrame.height / divider;
-  double maxY = firstFrame.pos.y + firstFrame.height / divider;
+  double min_x = first_frame.pos.x - first_frame.width / divider;
+  double max_x = first_frame.pos.x + first_frame.width / divider;
+  double min_y = first_frame.pos.y - first_frame.height / divider;
+  double max_y = first_frame.pos.y + first_frame.height / divider;
 
   for (std::size_t i = 1; i < size_; ++i) {
     const rectangle_t frame = shapes_[i]->getFrameRect();
@@ -41,24 +41,24 @@ rectangle_t PolymorphicComposite::getFrameRect() const
     const double bottom = frame.pos.y - frame.height / divider;
     const double top = frame.pos.y + frame.height / divider;
 
-    if (left < minX) {
-      minX = left;
+    if (left < min_x) {
+      min_x = left;
     }
 
-    if (right > maxX) {
-      maxX = right;
+    if (right > max_x) {
+      max_x = right;
     }
 
-    if (bottom < minY) {
-      minY = bottom;
+    if (bottom < min_y) {
+      min_y = bottom;
     }
 
-    if (top > maxY) {
-      maxY = top;
+    if (top > max_y) {
+      max_y = top;
     }
   }
 
-  return {maxX - minX, maxY - minY, {(minX + maxX) / divider, (minY + maxY) / divider}};
+  return {max_x - min_x, max_y - min_y, {(min_x + max_x) / divider, (min_y + max_y) / divider}};
 }
 
 void PolymorphicComposite::move(point_t position)
@@ -83,10 +83,10 @@ void PolymorphicComposite::scale(double factor)
   const rectangle_t frame = getFrameRect();
 
   for (std::size_t i = 0; i < size_; ++i) {
-    const rectangle_t childFrame = shapes_[i]->getFrameRect();
+    const rectangle_t child_frame = shapes_[i]->getFrameRect();
 
-    const double dx = (factor - one) * (childFrame.pos.x - frame.pos.x);
-    const double dy = (factor - one) * (childFrame.pos.y - frame.pos.y);
+    const double dx = (factor - one) * (child_frame.pos.x - frame.pos.x);
+    const double dy = (factor - one) * (child_frame.pos.y - frame.pos.y);
 
     shapes_[i]->move(dx, dy);
     shapes_[i]->scale(factor);

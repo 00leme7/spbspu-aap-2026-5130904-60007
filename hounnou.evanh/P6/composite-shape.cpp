@@ -79,8 +79,8 @@ void CompositeShape::add(const Shape& shape, std::size_t index)
     throw std::out_of_range("Invalid insertion index");
   }
 
-  const std::shared_ptr< Shape > newShape(shape.clone());
-  insertShared(newShape, index);
+  const std::shared_ptr< Shape > new_shape(shape.clone());
+  insertShared(new_shape, index);
 }
 
 void CompositeShape::preappend(CompositeShape& other)
@@ -135,25 +135,25 @@ void CompositeShape::add(CompositeShape& other, std::size_t index)
     return;
   }
 
-  const std::vector< std::shared_ptr< Shape > > copiedShapes(other.shapes_, other.shapes_ + other.size_);
+  const std::vector< std::shared_ptr< Shape > > copied_shapes(other.shapes_, other.shapes_ + other.size_);
 
-  std::shared_ptr< Shape >* const newShapes = new std::shared_ptr< Shape >[size_ + copiedShapes.size()];
+  std::shared_ptr< Shape >* const new_shapes = new std::shared_ptr< Shape >[size_ + copied_shapes.size()];
 
   for (std::size_t i = 0; i < index; ++i) {
-    newShapes[i] = shapes_[i];
+    new_shapes[i] = shapes_[i];
   }
 
-  for (std::size_t i = 0; i < copiedShapes.size(); ++i) {
-    newShapes[index + i] = copiedShapes[i];
+  for (std::size_t i = 0; i < copied_shapes.size(); ++i) {
+    new_shapes[index + i] = copied_shapes[i];
   }
 
   for (std::size_t i = index; i < size_; ++i) {
-    newShapes[copiedShapes.size() + i] = shapes_[i];
+    new_shapes[copied_shapes.size() + i] = shapes_[i];
   }
 
   delete[] shapes_;
-  shapes_ = newShapes;
-  size_ += copiedShapes.size();
+  shapes_ = new_shapes;
+  size_ += copied_shapes.size();
 }
 
 void CompositeShape::add(CompositeShape&& other, std::size_t index)
@@ -482,20 +482,20 @@ void CompositeShape::insertShared(const std::shared_ptr< Shape >& shape, std::si
     throw std::out_of_range("Invalid insertion index");
   }
 
-  std::shared_ptr< Shape >* const newShapes = new std::shared_ptr< Shape >[size_ + 1];
+  std::shared_ptr< Shape >* const new_shapes = new std::shared_ptr< Shape >[size_ + 1];
 
   for (std::size_t i = 0; i < index; ++i) {
-    newShapes[i] = shapes_[i];
+    new_shapes[i] = shapes_[i];
   }
 
-  newShapes[index] = shape;
+  new_shapes[index] = shape;
 
   for (std::size_t i = index; i < size_; ++i) {
-    newShapes[i + 1] = shapes_[i];
+    new_shapes[i + 1] = shapes_[i];
   }
 
   delete[] shapes_;
-  shapes_ = newShapes;
+  shapes_ = new_shapes;
   ++size_;
 }
 
@@ -509,23 +509,23 @@ std::size_t CompositeShape::mergeShared(const CompositeShape& other, std::size_t
     return 0;
   }
 
-  const std::vector< std::shared_ptr< Shape > > copiedShapes(other.shapes_, other.shapes_ + other.size_);
+  const std::vector< std::shared_ptr< Shape > > copied_shapes(other.shapes_, other.shapes_ + other.size_);
 
   std::size_t duplicates = 0;
-  std::size_t insertionIndex = index;
+  std::size_t insertion_index = index;
 
-  for (std::size_t i = 0; i < copiedShapes.size(); ++i) {
+  for (std::size_t i = 0; i < copied_shapes.size(); ++i) {
     bool found = false;
 
     for (std::size_t j = 0; j < size_; ++j) {
-      if (shapes_[j].get() == copiedShapes[i].get()) {
+      if (shapes_[j].get() == copied_shapes[i].get()) {
         found = true;
         break;
       }
     }
 
     for (std::size_t j = 0; !found && j < i; ++j) {
-      if (copiedShapes[j].get() == copiedShapes[i].get()) {
+      if (copied_shapes[j].get() == copied_shapes[i].get()) {
         found = true;
       }
     }
@@ -533,8 +533,8 @@ std::size_t CompositeShape::mergeShared(const CompositeShape& other, std::size_t
     if (found) {
       ++duplicates;
     } else {
-      insertShared(copiedShapes[i], insertionIndex);
-      ++insertionIndex;
+      insertShared(copied_shapes[i], insertion_index);
+      ++insertion_index;
     }
   }
 
