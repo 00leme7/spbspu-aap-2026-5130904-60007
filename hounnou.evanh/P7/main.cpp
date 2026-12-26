@@ -18,5 +18,4 @@ int main()
 
   messenger::MessengerInterface interface(database);
   return interface.run();
-
 }
