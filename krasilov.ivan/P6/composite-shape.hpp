@@ -2,28 +2,67 @@
 #define COMPOSITE_SHAPE_HPP
 
 #include <cstddef>
+#include <memory>
+#include <utility>
 #include "../common/shape.hpp"
 
-class CompositeShape final: public Shape
-{
+class CompositeShape {
 public:
   CompositeShape() noexcept = default;
   CompositeShape(const CompositeShape& other);
   CompositeShape(CompositeShape&& other) noexcept;
   CompositeShape& operator=(const CompositeShape& other);
-  CompositeShape& operator=(CompositeShape&& other) noexcept;
-  ~CompositeShape() override;
+  CompositeShape& operator=(CompositeShape&& other);
+  virtual ~CompositeShape() = default;
 
-  double getArea() const override;
-  rectangle_t getFrameRect() const override;
-  void move(const point_t& p) override;
-  void move(double dx, double dy) override;
-  void scale(double k) override;
-  CompositeShape* clone() const override;
-
+  double getArea() const;
+  rectangle_t getFrameRect() const;
   void prepend(const Shape& s);
-  void append(const Shape& s);
-  void add(std::size_t pos, const Shape& s);
+  void add(std::size_t index, const Shape& shape);
+  CompositeShape add(std::size_t index, const Shape& shape) const;
+  void add(std::size_t index, const CompositeShape& other);
+  CompositeShape add(std::size_t index, const CompositeShape& other) const;
+  void add(std::size_t index, CompositeShape&& other);
+  CompositeShape add(std::size_t index, CompositeShape&& other) const;
+
+  void append(const Shape& shape);
+  CompositeShape append(const Shape& shape) const;
+  void append(const CompositeShape& other);
+  CompositeShape append(const CompositeShape& other) const;
+  void append(CompositeShape&& other);
+  CompositeShape append(CompositeShape&& other) const;
+
+  void preappend(const Shape& shape);
+  CompositeShape preappend(const Shape& shape) const;
+  void preappend(const CompositeShape& other);
+  CompositeShape preappend(const CompositeShape& other) const;
+  void preappend(CompositeShape&& other);
+  CompositeShape preappend(CompositeShape&& other) const;
+
+  using MergeResult = std::pair< CompositeShape, std::size_t >;
+
+  std::size_t mergeAt(std::size_t index, const Shape& shape);
+  MergeResult mergeAt(std::size_t index, const Shape& shape) const;
+  std::size_t mergeAt(std::size_t index, const CompositeShape& other);
+  MergeResult mergeAt(std::size_t index, const CompositeShape& other) const;
+  std::size_t mergeAt(std::size_t index, CompositeShape&& other);
+  MergeResult mergeAt(std::size_t index, CompositeShape&& other) const;
+
+  std::size_t merge(const Shape& shape);
+  MergeResult merge(const Shape& shape) const;
+  std::size_t merge(const CompositeShape& other);
+  MergeResult merge(const CompositeShape& other) const;
+  std::size_t merge(CompositeShape&& other);
+  MergeResult merge(CompositeShape&& other) const;
+
+  std::size_t premerge(const Shape& shape);
+  MergeResult premerge(const Shape& shape) const;
+  std::size_t premerge(const CompositeShape& other);
+  MergeResult premerge(const CompositeShape& other) const;
+  std::size_t premerge(CompositeShape&& other);
+  MergeResult premerge(CompositeShape&& other) const;
+  std::size_t merge();
+  MergeResult merge() const;
 
   Shape& first();
   const Shape& first() const;
@@ -57,7 +96,13 @@ public:
 private:
   void swap(CompositeShape& other) noexcept;
 
-  Shape** data_ = nullptr;
+  using Pointer = std::shared_ptr< Shape >;
+  void checkSource(const CompositeShape& other) const;
+  std::size_t insertGroup(std::size_t index, const CompositeShape& other, bool unique);
+  CompositeShape snapshot() const;
+  void resizeStorage(std::size_t n);
+
+  std::unique_ptr< Pointer[] > data_;
   std::size_t size_ = 0;
   std::size_t cap_ = 0;
 };

@@ -1,124 +1,79 @@
-#include <algorithm>
-#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
-#include <string>
+#include <new>
+#include "matrix.hpp"
+#include "variants.hpp"
 
 int main(int argc, char* argv[])
 {
   if (argc < 4)
   {
-    std::cerr << "Not enough arguments" << "\n";
+    std::cerr << "Недостаточно аргументов\n";
     return 2;
   }
   if (argc > 4)
   {
-    std::cerr << "Too many arguments" << "\n";
+    std::cerr << "Слишком много аргументов\n";
     return 2;
   }
-  char* end = nullptr;
-  const long value = std::strtol(argv[1], &end, 10);
-  if (end == argv[1] || *end != '\0')
+  const bool first = std::strcmp(argv[1], "1") == 0;
+  const bool second = std::strcmp(argv[1], "2") == 0;
+  if (!first && !second)
   {
-    std::cerr << "First parameter is not a number\n";
+    std::cerr << "Первый параметр должен быть 1 или 2\n";
     return 2;
   }
-  if (std::string(argv[1]) != "1" && std::string(argv[1]) != "2")
-  {
-    std::cerr << "First parameter is out of range\n";
-    return 2;
-  }
+
   std::ifstream file(argv[2]);
   int rows = 0;
   int cols = 0;
   if (!(file >> rows >> cols) || rows < 0 || cols < 0)
   {
-    std::cerr << "Incorrect matrix dimensions\n";
+    std::cerr << "Некорректные размеры матрицы\n";
     return 2;
   }
-  int x = 0;
-  int count = 0;
-  while (file >> x)
+
+  constexpr int max_size = 10000;
+  int fixed[max_size] = {};
+  int* matrix = nullptr;
+  if (first)
   {
-    count++;
+    if (rows * cols > max_size)
+    {
+      std::cerr << "Матрица слишком большая\n";
+      return 2;
+    }
+    matrix = fixed;
   }
-  if (count < rows * cols)
+  else
   {
-    std::cerr << "The matrix does not exist\n";
+    try
+    {
+      matrix = new int[rows * cols];
+    }
+    catch (const std::bad_alloc&)
+    {
+      std::cerr << "Недостаточно памяти\n";
+      return 2;
+    }
+  }
+
+  if (!tsvetkov::readMatrix(file, matrix, rows, cols))
+  {
+    if (second)
+    {
+      delete[] matrix;
+    }
+    std::cerr << "Матрица задана неверно\n";
     return 2;
   }
-  file.clear();
-  file.seekg(0, std::ios::beg);
-  if (value == 1)
+  tsvetkov::addLayers(matrix, rows, cols);
+  std::ofstream out(argv[3]);
+  tsvetkov::writeMatrix(out, matrix, rows, cols);
+  if (second)
   {
-    const int mr = 100;
-    const int mc = 100;
-    int sm[mr][mc];
-    std::ifstream file(argv[2]);
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        file >> sm[i][j];
-      }
-    }
-    file.close();
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        const int layer = std::min({i, rows - 1 - i, j, cols - 1 - j}) + 1;
-        sm[i][j] += layer;
-      }
-    }
-    std::ofstream out(argv[3]);
-    out << rows << " " << cols << " ";
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        out << sm[i][j] << " ";
-      }
-    }
-  }
-  else if (value == 2)
-  {
-    std::ifstream file(argv[2]);
-    int** const sm = new int*[rows];
-    for (int i = 0; i < rows; ++i)
-    {
-      sm[i] = new int[cols];
-    }
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        file >> sm[i][j];
-      }
-    }
-    file.close();
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        const int layer = std::min({i, rows - 1 - i, j, cols - 1 - j}) + 1;
-        sm[i][j] += layer;
-      }
-    }
-    std::ofstream out(argv[3]);
-    out << rows << " " << cols << " ";
-    for (int i = 0; i < rows; ++i)
-    {
-      for (int j = 0; j < cols; ++j)
-      {
-        out << sm[i][j] << " ";
-      }
-    }
-    for (int i = 0; i < rows; ++i)
-    {
-      delete[] sm[i];
-    }
-    delete[] sm;
+    delete[] matrix;
   }
   return 0;
 }

@@ -2,48 +2,51 @@
 #include <new>
 #include <iostream>
 #include <cstddef>
-#include <string>
+#include <memory>
+#include "word-array.hpp"
 
 namespace shibaev {
   const std::size_t alphabet_size = 26;
   const int error_code = 1;
 
+  bool isSpace(char ch);
   std::size_t distinctLetters(const char *str);
 }
 
 int main()
 {
-  std::string *source = nullptr;
+  std::unique_ptr< shibaev::AsciiString[] > words;
+  std::size_t count = 0;
 
   try {
-    source = new std::string;
-    if (!(std::getline(std::cin, *source))) {
+    if (!(shibaev::readWords(std::cin, words, count, shibaev::isSpace))) {
       std::cerr << "Invalid input\n";
-      delete source;
       return shibaev::error_code;
     }
   } catch (const std::bad_alloc &) {
     std::cerr << "Memory allocation failed\n";
-    delete source;
     return shibaev::error_code;
   }
 
-  const std::size_t count = shibaev::distinctLetters(source->c_str());
-
-  std::cout << count << '\n';
+  for (std::size_t i = 0; i < count; ++i) {
+    std::cout << shibaev::distinctLetters(words[i].data()) << '\n';
+  }
   std::cout.flush();
 
   if (!std::cout) {
     std::cerr << "Output error\n";
-    delete source;
     return shibaev::error_code;
   }
 
-  delete source;
   return 0;
 }
 
-std::size_t shibaev::distinctLetters(const char *str)
+bool shibaev::isSpace(char ch)
+{
+  return std::isspace(static_cast< unsigned char >(ch)) != 0;
+}
+
+std::size_t shibaev::distinctLetters(const char *const str)
 {
   if (str == nullptr) {
     return 0;

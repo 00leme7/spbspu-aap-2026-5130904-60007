@@ -1,42 +1,20 @@
+#include "greater-less.hpp"
 #include <iostream>
-#include <cstddef>
+
 int main()
 {
-  int a {0};
-  int amount {0};
-  int first {0};
-  int second {0};
-  int third {0};
-  std::size_t count {0};
-  bool eof {false};
-
-  while (eof != true) // (!eof)
+  semenov::GreaterLess greaterLess;
+  semenov::SequenceProperty& property = greaterLess;
+  int value = 0;
+  while (std::cin >> value && value != 0)
   {
-    std::cin >> a;
-    if (!std::cin)
-      {
-        std::cerr << "Incorrect input" << '\n';
-        return 1;
-      }
-    // остаётся good a
-    if (a == 0)
-    {
-      eof = true;
-      continue;
-    }
-    third = second;
-    second = first;
-    first = a;
-    amount++;
-    if (amount >= 3){
-      if (third > second && second > first)
-      {
-        count++;
-      }
-    }
-
-
+    property(value);
   }
-  std::cout << count << '\n';
+  if (!std::cin)
+  {
+    std::cerr << "Incorrect input\n";
+    return 1;
+  }
+  std::cout << property() << '\n';
   return 0;
 }

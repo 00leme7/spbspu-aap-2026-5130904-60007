@@ -3,10 +3,8 @@
 
 #include "shape.hpp"
 
-namespace geom
-{
-  class Rectangle: public Shape
-  {
+namespace geom {
+  class Rectangle: public Shape {
   public:
     Rectangle(const point_t & pos, double width, double height);
 

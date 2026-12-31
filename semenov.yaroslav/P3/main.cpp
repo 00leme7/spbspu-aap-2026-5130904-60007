@@ -1,6 +1,11 @@
+#include "matrix-io.hpp"
+#include "spiral.hpp"
 #include <iostream>
 #include <cstring>
 #include <fstream>
+#include <limits>
+#include <memory>
+#include <new>
 
 int main(int argc, char* argv[])
 {
@@ -30,83 +35,48 @@ int main(int argc, char* argv[])
   }
   std::cout << rows << " " << cols << '\n';
 
-  const int capacity = 10000;
-  int fixed_arr[capacity];
-  int* arr = fixed_arr;
-  if (std::strcmp(argv[1], "2") == 0)
+  constexpr std::size_t capacity = 10000;
+  const bool dynamic = std::strcmp(argv[1], "2") == 0;
+  if (rows < 0 || cols < 0 || (cols != 0 && rows > std::numeric_limits< int >::max() / cols))
   {
-    arr = new int[rows * cols];
+    std::cerr << "Invalid matrix size\n";
+    return 2;
   }
-  int top = 0;
-  int bottom = rows - 1;
-  int left = 0;
-  int right = cols - 1;
-  for (int i = 0; i < rows; ++i)
+  const std::size_t count = static_cast< std::size_t >(rows) * cols;
+  if (!dynamic && count > capacity)
   {
-    for (int j = 0; j < cols; ++j)
-    {
-      input >> arr[i * cols + j];
-      if (input.fail())
-      {
-        std::cerr << "Invalid input file format\n";
-        if (std::strcmp(argv[1], "2") == 0)
-        {
-          delete[] arr;
-        }
-        return 2;
-      }
-    }
+    std::cerr << "Matrix does not fit into the fixed array\n";
+    return 2;
   }
-  int subtrahend = 1;
-  for (; (bottom >= top) && (right >= left);)
+
+  int fixed[capacity];
+  std::unique_ptr< int[] > storage;
+  if (dynamic)
   {
-    for (int i = bottom; i >= top; --i)
+    try
     {
-      arr[i * cols + left] -= subtrahend;
-      ++subtrahend;
+      storage.reset(new int[count]);
     }
-    ++left;
-    for (int i = left; (i <= right) && (top <= bottom); ++i)
+    catch (const std::bad_alloc&)
     {
-      arr[top * cols + i] -= subtrahend;
-      ++subtrahend;
+      std::cerr << "Not enough memory\n";
+      return 2;
     }
-    ++top;
-    for (int i = top; (i <= bottom) && (left <= right); ++i)
-    {
-      arr[i * cols + right] -= subtrahend;
-      ++subtrahend;
-    }
-    --right;
-    for (int i = right; (i >= left) && (top <= bottom); --i)
-    {
-      arr[bottom * cols + i] -= subtrahend;
-      ++subtrahend;
-    }
-    --bottom;
   }
+  int* const arr = dynamic ? storage.get() : fixed;
+  if (!semenov::readMatrix(input, arr, count))
+  {
+    std::cerr << "Invalid input file format\n";
+    return 2;
+  }
+  semenov::subtractSpiral(arr, rows, cols);
+
   std::ofstream output(argv[3]);
   if (!output)
   {
     std::cerr << "Failed to open output file\n";
-    if (std::strcmp(argv[1], "2") == 0)
-    {
-      delete[] arr;
-    }
     return 2;
   }
-
-  output << rows << ' ' << cols;
-  for (int i = 0; i < rows; ++i)
-  {
-    for (int j = 0; j < cols; ++j)
-    {
-      output << ' ' << arr[i * cols + j];
-    }
-  }
-  if (std::strcmp(argv[1], "2") == 0)
-  {
-    delete[] arr;
-  }
+  semenov::writeMatrix(output, arr, rows, cols);
   return 0;
 }

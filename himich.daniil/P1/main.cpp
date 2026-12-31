@@ -1,38 +1,104 @@
+#include <cstddef>
 #include <iostream>
+#include <new>
+#include <stdexcept>
+
+struct ISeqProperty
+{
+  virtual ~ISeqProperty() = default;
+  size_t operator()() const;
+  void operator()(int i);
+private:
+  virtual size_t result() const = 0;
+  virtual void next(int i) = 0;
+};
+
+size_t ISeqProperty::operator()() const
+{
+  return result();
+}
+
+void ISeqProperty::operator()(int i)
+{
+  next(i);
+}
+
+struct CountAfterMax final: ISeqProperty
+{
+  CountAfterMax();
+private:
+  size_t result() const override;
+  void next(int i) override;
+
+  int max_;
+  size_t count_;
+  bool has_elements_;
+};
+
+CountAfterMax::CountAfterMax():
+  max_(0),
+  count_(0),
+  has_elements_(false)
+{}
+
+size_t CountAfterMax::result() const
+{
+  if (!has_elements_)
+  {
+    throw std::logic_error("Sequence is too short");
+  }
+  return count_;
+}
+
+void CountAfterMax::next(int i)
+{
+  if (!has_elements_ || (i > max_))
+  {
+    max_ = i;
+    count_ = 0;
+    has_elements_ = true;
+  }
+  else
+  {
+    ++count_;
+  }
+}
 
 int main()
 {
-  int number = 0;
-  int max = 0;
-  int count_after = 0;
-  bool has_elements = false;
-
-  while ((std::cin >> number) && (number != 0))
+  ISeqProperty* prop = nullptr;
+  int status = 0;
+  try
   {
-    if (!has_elements || (number > max))
+    prop = new CountAfterMax;
+    ISeqProperty& count_after_max = *prop;
+    int number = 0;
+
+    while ((std::cin >> number) && (number != 0))
     {
-      max = number;
-      count_after = 0;
-      has_elements = true;
+      count_after_max(number);
+    }
+
+    if (std::cin.fail())
+    {
+      std::cerr << "Invalid input\n";
+      status = 1;
     }
     else
     {
-      count_after++;
+      std::cout << count_after_max() << '\n';
     }
   }
-
-  if (std::cin.fail())
+  catch (const std::logic_error& e)
   {
-    std::cerr << "Invalid input\n";
-    return 1;
+    std::cerr << e.what() << '\n';
+    status = 2;
   }
-
-  if (!has_elements)
+  catch (const std::bad_alloc&)
   {
-    std::cerr << "Sequence is too short\n";
-    return 2;
+    std::cerr << "Out of memory\n";
+    status = 3;
   }
-
-  std::cout << count_after << '\n';
-  return 0;
+  delete prop;
+  return status;
 }

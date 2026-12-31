@@ -3,10 +3,8 @@
 
 #include "shape.hpp"
 
-namespace geom
-{
-  class Diamond: public Shape
-  {
+namespace geom {
+  class Diamond: public Shape {
   public:
     Diamond(const point_t & pos, double diagonal_x, double diagonal_y);
 

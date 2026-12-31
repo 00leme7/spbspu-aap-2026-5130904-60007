@@ -3,10 +3,8 @@
 
 #include "shape.hpp"
 
-namespace geom
-{
-  class Ellipse: public Shape
-  {
+namespace geom {
+  class Ellipse: public Shape {
   public:
     Ellipse(const point_t & pos, double radius_x, double radius_y);
 

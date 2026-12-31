@@ -7,8 +7,7 @@ geom::Ellipse::Ellipse(const point_t & pos, double radius_x, double radius_y):
   radius_x_(radius_x),
   radius_y_(radius_y)
 {
-  if ((radius_x_ <= 0.0) || (radius_y_ <= 0.0))
-  {
+  if ((radius_x_ <= 0.0) || (radius_y_ <= 0.0)) {
     throw std::invalid_argument("Invalid ellipse radii");
   }
 }
@@ -40,8 +39,7 @@ void geom::Ellipse::move(double dx, double dy)
 
 void geom::Ellipse::scale(double factor)
 {
-  if (factor <= 0.0)
-  {
+  if (factor <= 0.0) {
     throw std::invalid_argument("Invalid scale factor");
   }
   radius_x_ *= factor;

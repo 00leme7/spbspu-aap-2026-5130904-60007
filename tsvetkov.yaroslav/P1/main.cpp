@@ -1,86 +1,41 @@
+#include <cstddef>
 #include <iostream>
-
-struct SequenceTracker
-{
-  int first_max;
-  int second_max;
-  bool has_first;
-  bool has_second;
-
-  SequenceTracker():
-    first_max(0),
-    second_max(0),
-    has_first(false),
-    has_second(false)
-  {}
-
-  void process(int value)
-  {
-    if (!has_first)
-    {
-      first_max = value;
-      has_first = true;
-    }
-    else if (!has_second)
-    {
-      if (value > first_max)
-      {
-        second_max = first_max;
-        first_max = value;
-      }
-      else
-      {
-        second_max = value;
-      }
-      has_second = true;
-    }
-    else
-    {
-      if (value > first_max)
-      {
-        second_max = first_max;
-        first_max = value;
-      }
-      else if (value > second_max)
-      {
-        second_max = value;
-      }
-    }
-  }
-
-  bool canCalculate() const
-  {
-    return has_second;
-  }
-
-  int getResult() const
-  {
-    return first_max - second_max;
-  }
-};
+#include <stdexcept>
+#include "is-seq-property.hpp"
+#include "sub-max.hpp"
 
 int main()
 {
-  int value = 0;
-  SequenceTracker tracker;
+  tsvetkov::SubMax sub_max;
+  constexpr std::size_t n = 1;
+  tsvetkov::ISeqProperty* const props[n] = {&sub_max};
 
+  int value = 0;
   while ((std::cin >> value) && (value != 0))
   {
-    tracker.process(value);
+    for (std::size_t i = 0; i < n; i++)
+    {
+      (*props[i])(value);
+    }
   }
-
   if (!std::cin)
   {
-    std::cerr << "Invalid input data\n";
+    std::cerr << "Некорректные входные данные\n";
     return 1;
   }
 
-  if (!tracker.canCalculate())
+  int code = 0;
+  for (std::size_t i = 0; i < n; i++)
   {
-    std::cerr << "Sequence is too short\n";
-    return 2;
+    try
+    {
+      std::cout << (*props[i])() << "\n";
+    }
+    catch (const std::logic_error& e)
+    {
+      std::cerr << e.what() << "\n";
+      code = 2;
+    }
   }
-
-  std::cout << tracker.getResult() << "\n";
-  return 0;
+  return code;
 }

@@ -1,59 +1,123 @@
-#include <iostream>
 #include <cstddef>
+#include <iostream>
+#include <stdexcept>
 
 namespace baskakov {
-  constexpr int err_no_data = 2;
-  constexpr std::size_t window = 3;
-  struct Result {
-    int value;
-    int status;
+  struct SeqCounter {
+    SeqCounter();
+    void operator()(int next);
+    std::size_t operator()() const;
+  private:
+    std::size_t count_;
   };
 
-  Result countLocalMin()
-  {
-    int prev = 0;
-    int curr = 0;
-    int next = 0;
-    std::size_t total = 0;
-    int cnt = 0;
+  struct ISeqProperty {
+    std::size_t operator()() const;
+    void operator()(int i);
+    virtual ~ISeqProperty() = default;
+  private:
+    virtual std::size_t result() const = 0;
+    virtual void next(int i) = 0;
+  };
 
-    while (std::cin >> next && next != 0) {
-      ++total;
-      if (total >= window) {
-        if (curr < next && curr < prev) {
-          ++cnt;
-        }
-      }
-      prev = curr;
-      curr = next;
+  struct LocMin final: ISeqProperty {
+    LocMin();
+  private:
+    static constexpr std::size_t window = 3;
+    SeqCounter counter_;
+    int prev_;
+    int curr_;
+    std::size_t min_count_;
+
+    std::size_t result() const override;
+    void next(int next) override;
+  };
+}
+
+baskakov::SeqCounter::SeqCounter():
+  count_(0)
+{}
+
+void baskakov::SeqCounter::operator()(int)
+{
+  ++count_;
+}
+
+std::size_t baskakov::SeqCounter::operator()() const
+{
+  return count_;
+}
+
+std::size_t baskakov::ISeqProperty::operator()() const
+{
+  return result();
+}
+
+void baskakov::ISeqProperty::operator()(int i)
+{
+  next(i);
+}
+
+baskakov::LocMin::LocMin():
+  counter_(),
+  prev_(0),
+  curr_(0),
+  min_count_(0)
+{}
+
+void baskakov::LocMin::next(int next)
+{
+  counter_(next);
+  if (counter_() >= window) {
+    if (curr_ < next && curr_ < prev_) {
+      ++min_count_;
     }
-
-    if (!std::cin) {
-      return {0, 1};
-    }
-
-    if (total == 0) {
-      return {0, err_no_data};
-    }
-
-    return {cnt, 0};
   }
+  prev_ = curr_;
+  curr_ = next;
+}
+
+std::size_t baskakov::LocMin::result() const
+{
+  if (counter_() == 0) {
+    throw std::logic_error("No data");
+  }
+  return min_count_;
 }
 
 int main()
 {
-  const baskakov::Result res = baskakov::countLocalMin();
+  constexpr std::size_t props_count = 1;
+  baskakov::ISeqProperty* props[props_count] = {nullptr};
+  int exit_code = 0;
 
-  if (res.status == 1) {
-    std::cerr << "Invalid input\n";
-    return 1;
+  try {
+    props[0] = new baskakov::LocMin();
+    baskakov::ISeqProperty& loc_min = *(props[0]);
+
+    int next = 0;
+    while (std::cin >> next && next != 0) {
+      loc_min(next);
+    }
+
+    if (!std::cin) {
+      std::cerr << "Invalid input\n";
+      exit_code = 1;
+    } else {
+      try {
+        std::cout << loc_min() << "\n";
+      } catch (const std::logic_error&) {
+        std::cerr << "No data\n";
+        exit_code = 2;
+      }
+    }
+  } catch (...) {
+    std::cerr << "Error\n";
+    exit_code = 1;
   }
 
-  if (res.status == baskakov::err_no_data) {
-    std::cerr << "No data\n";
-    return baskakov::err_no_data;
+  for (std::size_t i = 0; i < props_count; ++i) {
+    delete props[i];
   }
-
-  std::cout << res.value << "\n";
-  return 0;
+  return exit_code;
 }

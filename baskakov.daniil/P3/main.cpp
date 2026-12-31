@@ -1,8 +1,10 @@
-#include <iostream>
-#include <fstream>
-#include <string>
 #include <cstddef>
 #include <exception>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include "array-utils.hpp"
+#include "matrix-variants.hpp"
 
 namespace baskakov {
   constexpr int expected_argc = 4;
@@ -11,39 +13,6 @@ namespace baskakov {
   constexpr int mode_stack = 1;
   constexpr int mode_dynamic = 2;
   constexpr int max_stack_size = 10000;
-
-  int countSaddlePoints(const int* matrix, int rows_num, int columns_num)
-  {
-    int cnt = 0;
-    for (int i = 0; i < rows_num; ++i) {
-      for (int j = 0; j < columns_num; ++j) {
-        bool is_min_in_row = true;
-        for (int k = 0; k < columns_num; ++k) {
-          if (matrix[i * columns_num + k] < matrix[i * columns_num + j]) {
-            is_min_in_row = false;
-            break;
-          }
-        }
-
-        if (!is_min_in_row) {
-          continue;
-        }
-
-        bool is_max_in_col = true;
-        for (int p = 0; p < rows_num; ++p) {
-          if (matrix[p * columns_num + j] > matrix[i * columns_num + j]) {
-            is_max_in_col = false;
-            break;
-          }
-        }
-
-        if (is_max_in_col) {
-          ++cnt;
-        }
-      }
-    }
-    return cnt;
-  }
 }
 
 int main(int argc, char* argv[])
@@ -71,7 +40,7 @@ int main(int argc, char* argv[])
     return baskakov::err_args;
   }
 
-  if (mode != baskakov::mode_stack && mode != baskakov::mode_dynamic) {
+  if ((mode != baskakov::mode_stack) && (mode != baskakov::mode_dynamic)) {
     std::cerr << "First parameter is out of range\n";
     return baskakov::err_args;
   }
@@ -89,7 +58,7 @@ int main(int argc, char* argv[])
     return baskakov::err_data;
   }
 
-  if (rows_num < 0 || columns_num < 0) {
+  if ((rows_num < 0) || (columns_num < 0)) {
     std::cerr << "Dimensions cannot be negative\n";
     return baskakov::err_data;
   }
@@ -117,12 +86,10 @@ int main(int argc, char* argv[])
     matrix = dynamic_matrix;
   }
 
-  for (int i = 0; i < total; ++i) {
-    if (!(file >> matrix[i])) {
-      delete[] dynamic_matrix;
-      std::cerr << "Invalid matrix data\n";
-      return baskakov::err_data;
-    }
+  if (!baskakov::readArray(file, matrix, total)) {
+    delete[] dynamic_matrix;
+    std::cerr << "Invalid matrix data\n";
+    return baskakov::err_data;
   }
 
   std::string extra;

@@ -1,16 +1,14 @@
 #include "../common/ellipse.hpp"
 #include "../common/diamond.hpp"
 #include "../common/rectangle.hpp"
+#include "../common/shape-utils.hpp"
 
 #include <iostream>
-#include <algorithm>
 #include <cstddef>
 
 namespace tsvetkov
 {
-  constexpr double half = 0.5;
   double areasum(const Shape* const* shapes, std::size_t n);
-  void printRect(const rectangle_t& rect);
   rectangle_t genframe(const Shape* const* shapes, std::size_t n);
   void scaleFromPoint(Shape* const* shapes, std::size_t n, point_t center, double coef);
 }
@@ -93,44 +91,20 @@ double tsvetkov::areasum(const Shape* const* shapes, std::size_t n)
   return s;
 }
 
-void tsvetkov::printRect(const rectangle_t& rect)
-{
-  std::cout << "Высота:" << rect.height << "\n";
-  std::cout << "Ширина:" << rect.width << "\n";
-  std::cout << "Координаты центра:" << rect.pos.x << " " << rect.pos.y << "\n";
-}
-
 tsvetkov::rectangle_t tsvetkov::genframe(const Shape* const* shapes, std::size_t n)
 {
-  const rectangle_t firstrec = shapes[0]->getFrameRect();
-  double left = firstrec.pos.x - firstrec.width * half;
-  double bottom = firstrec.pos.y - firstrec.height * half;
-  double right = firstrec.pos.x + firstrec.width * half;
-  double top = firstrec.pos.y + firstrec.height * half;
-
+  rectangle_t frame = shapes[0]->getFrameRect();
   for (std::size_t i = 1; i < n; i++)
   {
-    const rectangle_t r = shapes[i]->getFrameRect();
-    left = std::min(left, r.pos.x - r.width * half);
-    bottom = std::min(bottom, r.pos.y - r.height * half);
-    right = std::max(right, r.pos.x + r.width * half);
-    top = std::max(top, r.pos.y + r.height * half);
+    frame = uniteFrames(frame, shapes[i]->getFrameRect());
   }
-
-  const double width = right - left;
-  const double height = top - bottom;
-  const point_t center{(left + right) * half, (bottom + top) * half};
-  return {width, height, center};
+  return frame;
 }
 
 void tsvetkov::scaleFromPoint(Shape* const* shapes, std::size_t n, point_t center, double coef)
 {
   for (std::size_t i = 0; i < n; i++)
   {
-    const point_t before = shapes[i]->getFrameRect().pos;
-    shapes[i]->move(center);
-    const point_t moved = shapes[i]->getFrameRect().pos;
-    shapes[i]->scale(coef);
-    shapes[i]->move((before.x - moved.x) * coef, (before.y - moved.y) * coef);
+    scaleFromPoint(*shapes[i], center, coef);
   }
 }

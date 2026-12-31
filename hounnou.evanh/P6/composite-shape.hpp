@@ -4,6 +4,7 @@
 #include "../common/shape.hpp"
 
 #include <cstddef>
+#include <memory>
 
 class CompositeShape {
 public:
@@ -13,7 +14,7 @@ public:
 
   CompositeShape(CompositeShape&& other) noexcept;
 
-  ~CompositeShape();
+  virtual ~CompositeShape();
 
   CompositeShape& operator=(const CompositeShape& other);
 
@@ -24,6 +25,54 @@ public:
   void append(const Shape& shape);
 
   void add(const Shape& shape, std::size_t index);
+
+  void preappend(CompositeShape& other);
+
+  void preappend(CompositeShape&& other);
+
+  CompositeShape preappend(const CompositeShape& other) const;
+
+  void append(CompositeShape& other);
+
+  void append(CompositeShape&& other);
+
+  CompositeShape append(const CompositeShape& other) const;
+
+  void add(CompositeShape& other, std::size_t index);
+
+  void add(CompositeShape&& other, std::size_t index);
+
+  CompositeShape add(const CompositeShape& other, std::size_t index) const;
+
+  std::size_t merge();
+
+  std::size_t merge() const;
+
+  std::size_t premerge();
+
+  std::size_t premerge() const;
+
+  std::size_t mergeAt(std::size_t index);
+
+  std::size_t mergeAt(std::size_t index) const;
+
+  std::size_t merge(CompositeShape& other);
+
+  std::size_t merge(CompositeShape&& other);
+
+  std::size_t merge(const CompositeShape& other) const;
+
+  std::size_t premerge(CompositeShape& other);
+
+  std::size_t premerge(CompositeShape&& other);
+
+  std::size_t premerge(const CompositeShape& other) const;
+
+  std::size_t mergeAt(CompositeShape& other, std::size_t index);
+
+  std::size_t mergeAt(CompositeShape&& other, std::size_t index);
+
+  std::size_t mergeAt(const CompositeShape& other, std::size_t index) const;
 
   Shape& first();
 
@@ -53,9 +102,14 @@ public:
 
   bool empty() const noexcept;
 
-private:
-  Shape** shapes_;
+protected:
+  std::shared_ptr< Shape >* shapes_;
   std::size_t size_;
+
+private:
+  void insertShared(const std::shared_ptr< Shape >& shape, std::size_t index);
+
+  std::size_t mergeShared(const CompositeShape& other, std::size_t index);
 };
 
 #endif

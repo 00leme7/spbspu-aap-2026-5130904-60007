@@ -7,8 +7,7 @@ geom::Rectangle::Rectangle(const point_t & pos, double width, double height):
   width_(width),
   height_(height)
 {
-  if ((width_ <= 0.0) || (height_ <= 0.0))
-  {
+  if ((width_ <= 0.0) || (height_ <= 0.0)) {
     throw std::invalid_argument("Invalid rectangle dimensions");
   }
 }
@@ -36,8 +35,7 @@ void geom::Rectangle::move(double dx, double dy)
 
 void geom::Rectangle::scale(double factor)
 {
-  if (factor <= 0.0)
-  {
+  if (factor <= 0.0) {
     throw std::invalid_argument("Invalid scale factor");
   }
   width_ *= factor;

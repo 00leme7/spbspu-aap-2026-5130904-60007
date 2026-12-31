@@ -3,10 +3,8 @@
 
 #include "base-types.hpp"
 
-namespace geom
-{
-  class Shape
-  {
+namespace geom {
+  class Shape {
   public:
     virtual ~Shape() = default;
 

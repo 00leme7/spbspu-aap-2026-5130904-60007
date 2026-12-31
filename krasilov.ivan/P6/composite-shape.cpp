@@ -7,43 +7,27 @@
 
 #include "../common/shape-utils.hpp"
 
-namespace
-{
-  const double zero{0.0};
-}
+#include <unordered_map>
+#include <unordered_set>
 
-CompositeShape::CompositeShape(const CompositeShape& other):
-  Shape(other)
+CompositeShape::CompositeShape(const CompositeShape& other)
 {
-  if (other.size_ == 0)
-  {
-    return;
-  }
-  data_ = new Shape*[other.size_];
-  cap_ = other.size_;
-  try
-  {
-    for (; size_ < other.size_; ++size_)
-    {
-      data_[size_] = other.data_[size_]->clone();
+  reserve(other.size_);
+  std::unordered_map< const Shape*, Pointer > copies;
+  for (; size_ < other.size_; ++size_) {
+    const Shape* const source = other.data_[size_].get();
+    auto& copy = copies[source];
+    if (!copy) {
+      copy.reset(source->clone());
     }
-  }
-  catch (...)
-  {
-    clear();
-    delete[] data_;
-    data_ = nullptr;
-    cap_ = 0;
-    throw;
+    data_[size_] = copy;
   }
 }
 
-CompositeShape::CompositeShape(CompositeShape&& other) noexcept:
-  Shape(),
-  data_(std::exchange(other.data_, nullptr)),
-  size_(std::exchange(other.size_, 0)),
-  cap_(std::exchange(other.cap_, 0))
-{}
+CompositeShape::CompositeShape(CompositeShape&& other) noexcept
+{
+  swap(other);
+}
 
 CompositeShape& CompositeShape::operator=(const CompositeShape& other)
 {
@@ -52,23 +36,14 @@ CompositeShape& CompositeShape::operator=(const CompositeShape& other)
   return *this;
 }
 
-CompositeShape& CompositeShape::operator=(CompositeShape&& other) noexcept
+CompositeShape& CompositeShape::operator=(CompositeShape&& other)
 {
-  if (this != &other)
-  {
-    clear();
-    delete[] data_;
-    data_ = std::exchange(other.data_, nullptr);
-    size_ = std::exchange(other.size_, 0);
-    cap_ = std::exchange(other.cap_, 0);
+  if (this != &other) {
+    checkSource(other);
+    CompositeShape tmp(std::move(other));
+    swap(tmp);
   }
   return *this;
-}
-
-CompositeShape::~CompositeShape()
-{
-  clear();
-  delete[] data_;
 }
 
 void CompositeShape::swap(CompositeShape& other) noexcept
@@ -81,8 +56,7 @@ void CompositeShape::swap(CompositeShape& other) noexcept
 double CompositeShape::getArea() const
 {
   double s = 0.0;
-  for (std::size_t i = 0; i < size_; ++i)
-  {
+  for (std::size_t i = 0; i < size_; ++i) {
     s += data_[i]->getArea();
   }
   return s;
@@ -90,78 +64,42 @@ double CompositeShape::getArea() const
 
 rectangle_t CompositeShape::getFrameRect() const
 {
-  return totalFrame(data_, size_);
-}
-
-void CompositeShape::move(const point_t& p)
-{
-  const point_t c = getFrameRect().pos;
-  move(p.x - c.x, p.y - c.y);
-}
-
-void CompositeShape::move(double dx, double dy)
-{
-  for (std::size_t i = 0; i < size_; ++i)
-  {
-    data_[i]->move(dx, dy);
+  const auto pointers = std::make_unique< Shape*[] >(size_);
+  for (std::size_t i{0}; i < size_; ++i) {
+    pointers[i] = data_[i].get();
   }
-}
-
-void CompositeShape::scale(double k)
-{
-  if (k <= zero)
-  {
-    throw std::invalid_argument("CompositeShape: scale factor must be positive");
-  }
-  const point_t c = getFrameRect().pos;
-  for (std::size_t i = 0; i < size_; ++i)
-  {
-    isoScale(data_[i], c, k);
-  }
-}
-
-CompositeShape* CompositeShape::clone() const
-{
-  return new CompositeShape(*this);
+  return totalFrame(pointers.get(), size_);
 }
 
 void CompositeShape::add(std::size_t pos, const Shape& s)
 {
-  if (pos > size_)
-  {
+  if (pos > size_) {
     throw std::out_of_range("CompositeShape::add: bad position");
   }
-  std::unique_ptr< Shape > copy(s.clone());
-  if (size_ == cap_)
-  {
+  Pointer copy(s.clone());
+  if (size_ == cap_) {
     reserve(cap_ ? cap_ * 2 : 4);
   }
-  std::copy_backward(data_ + pos, data_ + size_, data_ + size_ + 1);
-  data_[pos] = copy.release();
+  std::move_backward(data_.get() + pos, data_.get() + size_, data_.get() + size_ + 1);
+  data_[pos] = std::move(copy);
   ++size_;
 }
 
 void CompositeShape::prepend(const Shape& s)
 {
-  add(0, s);
-}
-void CompositeShape::append(const Shape& s)
-{
-  add(size_, s);
+  preappend(s);
 }
 
 Shape& CompositeShape::at(std::size_t i)
 {
-  if (i >= size_)
-  {
+  if (i >= size_) {
     throw std::out_of_range("CompositeShape::at: index out of range");
   }
   return *data_[i];
 }
 const Shape& CompositeShape::at(std::size_t i) const
 {
-  if (i >= size_)
-  {
+  if (i >= size_) {
     throw std::out_of_range("CompositeShape::at: index out of range");
   }
   return *data_[i];
@@ -185,16 +123,14 @@ const Shape& CompositeShape::first() const
 }
 Shape& CompositeShape::last()
 {
-  if (empty())
-  {
+  if (empty()) {
     throw std::out_of_range("CompositeShape::last: empty");
   }
   return *data_[size_ - 1];
 }
 const Shape& CompositeShape::last() const
 {
-  if (empty())
-  {
+  if (empty()) {
     throw std::out_of_range("CompositeShape::last: empty");
   }
   return *data_[size_ - 1];
@@ -202,13 +138,11 @@ const Shape& CompositeShape::last() const
 
 void CompositeShape::remove(std::size_t i)
 {
-  if (i >= size_)
-  {
+  if (i >= size_) {
     throw std::out_of_range("CompositeShape::remove: index out of range");
   }
-  delete data_[i];
-  std::copy(data_ + i + 1, data_ + size_, data_ + i);
-  --size_;
+  std::move(data_.get() + i + 1, data_.get() + size_, data_.get() + i);
+  data_[--size_].reset();
 }
 
 void CompositeShape::dropFirst()
@@ -218,8 +152,7 @@ void CompositeShape::dropFirst()
 
 void CompositeShape::dropLast()
 {
-  if (empty())
-  {
+  if (empty()) {
     throw std::out_of_range("CompositeShape::dropLast: empty");
   }
   remove(size_ - 1);
@@ -227,35 +160,308 @@ void CompositeShape::dropLast()
 
 void CompositeShape::clear() noexcept
 {
-  for (std::size_t i = 0; i < size_; ++i)
-  {
-    delete data_[i];
+  for (std::size_t i = 0; i < size_; ++i) {
+    data_[i].reset();
   }
   size_ = 0;
 }
 
+void CompositeShape::resizeStorage(std::size_t n)
+{
+  auto fresh = std::make_unique< Pointer[] >(n);
+  for (std::size_t i{0}; i < size_; ++i) {
+    fresh[i] = std::move(data_[i]);
+  }
+  data_ = std::move(fresh);
+  cap_ = n;
+}
+
 void CompositeShape::reserve(std::size_t n)
 {
-  if (n <= cap_)
-  {
-    return;
+  if (n > cap_) {
+    resizeStorage(n);
   }
-  Shape** const fresh = new Shape*[n];
-  std::copy(data_, data_ + size_, fresh);
-  delete[] data_;
-  data_ = fresh;
-  cap_ = n;
 }
 
 void CompositeShape::shrink()
 {
-  if (cap_ == size_)
-  {
-    return;
+  if (size_ != cap_) {
+    resizeStorage(size_);
   }
-  Shape** const fresh = size_ ? new Shape*[size_] : nullptr;
-  std::copy(data_, data_ + size_, fresh);
-  delete[] data_;
-  data_ = fresh;
-  cap_ = size_;
+}
+
+void CompositeShape::checkSource(const CompositeShape& other) const
+{
+  for (std::size_t i{0}; i < other.size_; ++i) {
+    const auto* const child = dynamic_cast< const CompositeShape* >(other.data_[i].get());
+    if (child == this) {
+      throw std::invalid_argument("Cyclic composite shape");
+    }
+    if (child) {
+      checkSource(*child);
+    }
+  }
+}
+
+CompositeShape CompositeShape::snapshot() const
+{
+  CompositeShape result;
+  result.reserve(size_);
+  for (; result.size_ < size_; ++result.size_) {
+    result.data_[result.size_] = data_[result.size_];
+  }
+  return result;
+}
+
+std::size_t CompositeShape::insertGroup(std::size_t index, const CompositeShape& other, bool unique)
+{
+  if (index > size_) {
+    throw std::out_of_range("Invalid insertion index");
+  }
+  checkSource(other);
+  CompositeShape result;
+  const std::size_t count{size_ + other.size_};
+  result.reserve(std::max(cap_, count));
+  std::unordered_set< const Shape* > existing;
+  std::unordered_set< const Shape* > used;
+  if (unique) {
+    for (std::size_t i{0}; i < size_; ++i) {
+      existing.insert(data_[i].get());
+    }
+  }
+  const auto insert = [&](const Pointer& item)
+  {
+    if (!unique || used.insert(item.get()).second) {
+      result.data_[result.size_++] = item;
+    }
+  };
+  for (std::size_t i{0}; i <= size_; ++i) {
+    if (i == index) {
+      for (std::size_t j{0}; j < other.size_; ++j) {
+        if (!existing.count(other.data_[j].get())) {
+          insert(other.data_[j]);
+        }
+      }
+    }
+    if (i < size_) {
+      insert(data_[i]);
+    }
+  }
+  swap(result);
+  return count - size_;
+}
+
+CompositeShape CompositeShape::add(std::size_t index, const Shape& shape) const
+{
+  CompositeShape result = snapshot();
+  result.add(index, shape);
+  return result;
+}
+
+void CompositeShape::add(std::size_t index, const CompositeShape& other)
+{
+  insertGroup(index, other, false);
+}
+
+CompositeShape CompositeShape::add(std::size_t index, const CompositeShape& other) const
+{
+  CompositeShape result = snapshot();
+  result.add(index, other);
+  return result;
+}
+
+void CompositeShape::add(std::size_t index, CompositeShape&& other)
+{
+  insertGroup(index, other, false);
+  if (this != &other) {
+    other.clear();
+  }
+}
+
+CompositeShape CompositeShape::add(std::size_t index, CompositeShape&& other) const
+{
+  CompositeShape result = snapshot();
+  result.add(index, std::move(other));
+  return result;
+}
+
+void CompositeShape::append(const Shape& shape)
+{
+  add(size(), shape);
+}
+
+CompositeShape CompositeShape::append(const Shape& shape) const
+{
+  return add(size(), shape);
+}
+
+void CompositeShape::append(const CompositeShape& other)
+{
+  add(size(), other);
+}
+
+CompositeShape CompositeShape::append(const CompositeShape& other) const
+{
+  return add(size(), other);
+}
+
+void CompositeShape::append(CompositeShape&& other)
+{
+  add(size(), std::move(other));
+}
+
+CompositeShape CompositeShape::append(CompositeShape&& other) const
+{
+  return add(size(), std::move(other));
+}
+
+void CompositeShape::preappend(const Shape& shape)
+{
+  add(0, shape);
+}
+
+CompositeShape CompositeShape::preappend(const Shape& shape) const
+{
+  return add(0, shape);
+}
+
+void CompositeShape::preappend(const CompositeShape& other)
+{
+  add(0, other);
+}
+
+CompositeShape CompositeShape::preappend(const CompositeShape& other) const
+{
+  return add(0, other);
+}
+
+void CompositeShape::preappend(CompositeShape&& other)
+{
+  add(0, std::move(other));
+}
+
+CompositeShape CompositeShape::preappend(CompositeShape&& other) const
+{
+  return add(0, std::move(other));
+}
+
+std::size_t CompositeShape::mergeAt(std::size_t index, const Shape& shape)
+{
+  CompositeShape single;
+  for (std::size_t i{0}; i < size_; ++i) {
+    if (data_[i].get() == &shape) {
+      single.reserve(1);
+      single.data_[single.size_++] = data_[i];
+      return mergeAt(index, single);
+    }
+  }
+  single.append(shape);
+  return mergeAt(index, single);
+}
+
+CompositeShape::MergeResult CompositeShape::mergeAt(std::size_t index, const Shape& shape) const
+{
+  CompositeShape result = snapshot();
+  const std::size_t removed = result.mergeAt(index, shape);
+  return {std::move(result), removed};
+}
+
+std::size_t CompositeShape::mergeAt(std::size_t index, const CompositeShape& other)
+{
+  return insertGroup(index, other, true);
+}
+
+CompositeShape::MergeResult CompositeShape::mergeAt(std::size_t index, const CompositeShape& other) const
+{
+  CompositeShape result = snapshot();
+  const std::size_t removed = result.mergeAt(index, other);
+  return {std::move(result), removed};
+}
+
+std::size_t CompositeShape::mergeAt(std::size_t index, CompositeShape&& other)
+{
+  const std::size_t removed = insertGroup(index, other, true);
+  if (this != &other) {
+    other.clear();
+  }
+  return removed;
+}
+
+CompositeShape::MergeResult CompositeShape::mergeAt(std::size_t index, CompositeShape&& other) const
+{
+  CompositeShape result = snapshot();
+  const std::size_t removed = result.mergeAt(index, std::move(other));
+  return {std::move(result), removed};
+}
+
+std::size_t CompositeShape::merge(const Shape& shape)
+{
+  return mergeAt(size(), shape);
+}
+
+CompositeShape::MergeResult CompositeShape::merge(const Shape& shape) const
+{
+  return mergeAt(size(), shape);
+}
+
+std::size_t CompositeShape::merge(const CompositeShape& other)
+{
+  return mergeAt(size(), other);
+}
+
+CompositeShape::MergeResult CompositeShape::merge(const CompositeShape& other) const
+{
+  return mergeAt(size(), other);
+}
+
+std::size_t CompositeShape::merge(CompositeShape&& other)
+{
+  return mergeAt(size(), std::move(other));
+}
+
+CompositeShape::MergeResult CompositeShape::merge(CompositeShape&& other) const
+{
+  return mergeAt(size(), std::move(other));
+}
+
+std::size_t CompositeShape::premerge(const Shape& shape)
+{
+  return mergeAt(0, shape);
+}
+
+CompositeShape::MergeResult CompositeShape::premerge(const Shape& shape) const
+{
+  return mergeAt(0, shape);
+}
+
+std::size_t CompositeShape::premerge(const CompositeShape& other)
+{
+  return mergeAt(0, other);
+}
+
+CompositeShape::MergeResult CompositeShape::premerge(const CompositeShape& other) const
+{
+  return mergeAt(0, other);
+}
+
+std::size_t CompositeShape::premerge(CompositeShape&& other)
+{
+  return mergeAt(0, std::move(other));
+}
+
+CompositeShape::MergeResult CompositeShape::premerge(CompositeShape&& other) const
+{
+  return mergeAt(0, std::move(other));
+}
+
+std::size_t CompositeShape::merge()
+{
+  return insertGroup(size(), CompositeShape{}, true);
+}
+
+CompositeShape::MergeResult CompositeShape::merge() const
+{
+  CompositeShape result = snapshot();
+  const std::size_t removed = result.merge();
+  return {std::move(result), removed};
 }

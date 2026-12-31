@@ -1,30 +1,15 @@
-#include <cstddef>
+#include "sign-counter.hpp"
+#include <exception>
 #include <iostream>
 
-namespace shibaev {
-  int signChanges()
-  {
-    int a = {0};
-    char last_sign = {'?'};
-    char sign = {' '};
-    std::size_t max_count = {0};
-
-    while ((std::cin >> a) && (a != 0)) {
-      if (a < 0) {
-        sign = '-';
-      } else {
-        sign = '+';
-      }
-
-      if (last_sign == sign) {
-        continue;
-      } else if (last_sign == '?') {
-        last_sign = sign;
-        continue;
-      } else {
-        max_count++;
-      }
-      last_sign = sign;
+int main()
+{
+  shibaev::SignCounter counter;
+  shibaev::ISeqProperty& property = counter;
+  int value = 0;
+  try {
+    while ((std::cin >> value) && (value != 0)) {
+      property(value);
     }
 
     if (!std::cin) {
@@ -32,12 +17,10 @@ namespace shibaev {
       return 1;
     }
 
-    std::cout << max_count << '\n';
-    return 0;
+    std::cout << property() << '\n';
+  } catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 2;
   }
-}
-
-int main()
-{
-  return shibaev::signChanges();
+  return 0;
 }

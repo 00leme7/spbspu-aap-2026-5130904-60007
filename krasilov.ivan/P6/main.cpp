@@ -7,10 +7,10 @@
 #include "../common/ring.hpp"
 #include "../common/shape-utils.hpp"
 #include "../common/square.hpp"
-#include "composite-shape.hpp"
+#include <utility>
+#include "polymorphic-shape.hpp"
 
-namespace
-{
+namespace {
   const double zero{0.0};
 
   const double rect_width{4.0};
@@ -39,8 +39,7 @@ namespace
 
   void report(const CompositeShape &shapes)
   {
-    for (std::size_t i{0}; i < shapes.size(); ++i)
-    {
+    for (std::size_t i{0}; i < shapes.size(); ++i) {
       std::cout << "Shape " << i + 1 << ": area = " << shapes.get(i).getArea() << ", frame: ";
       printFrame(shapes.get(i).getFrameRect());
     }
@@ -51,12 +50,10 @@ namespace
 
   void scaleAll(CompositeShape &shapes, const point_t &p, double k)
   {
-    if (k <= zero)
-    {
+    if (k <= zero) {
       throw std::invalid_argument("scaleAll: scale factor must be positive");
     }
-    for (std::size_t i{0}; i < shapes.size(); ++i)
-    {
+    for (std::size_t i{0}; i < shapes.size(); ++i) {
       isoScale(&shapes.get(i), p, k);
     }
   }
@@ -66,16 +63,21 @@ int main()
 {
   CompositeShape shapes;
 
-  try
-  {
-    shapes.append(Rectangle(rect_width, rect_height, rect_center));
-    shapes.append(Square(sq1_side, sq1_center));
-    shapes.append(Square::fromCorner(sq2_side, sq2_corner));
-    shapes.append(Ring(ring1_outer, ring1_inner, ring1_center));
-    shapes.append(Ring(ring2_outer, ring2_inner, ring2_center));
-  }
-  catch (const std::exception &e)
-  {
+  try {
+    PolymorphicShape squares;
+    squares.append(Square(sq1_side, sq1_center));
+    squares.append(Square::fromCorner(sq2_side, sq2_corner));
+
+    PolymorphicShape group;
+    group.append(static_cast< const Shape & >(squares));
+    group.append(Ring(ring1_outer, ring1_inner, ring1_center));
+
+    CompositeShape tail;
+    tail.append(Ring(ring2_outer, ring2_inner, ring2_center));
+    shapes.append(static_cast< const Shape & >(group));
+    shapes.preappend(Rectangle(rect_width, rect_height, rect_center));
+    shapes.merge(std::move(tail));
+  } catch (const std::exception &e) {
     std::cerr << "Cannot create shape: " << e.what() << "\n";
     return 1;
   }
@@ -85,18 +87,14 @@ int main()
 
   point_t p{zero, zero};
   double k{zero};
-  if (!(std::cin >> p.x >> p.y >> k))
-  {
+  if (!(std::cin >> p.x >> p.y >> k)) {
     std::cerr << "Unexpected input\n";
     return 1;
   }
 
-  try
-  {
+  try {
     scaleAll(shapes, p, k);
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     std::cerr << "Scaling failed: " << e.what() << "\n";
     return 1;
   }

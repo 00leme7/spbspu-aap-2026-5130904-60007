@@ -1,65 +1,23 @@
+#include "matrix.hpp"
+#include "variants.hpp"
 #include <iostream>
 #include <fstream>
 
-namespace sapozhkov
-{
-  int findLongestSeries(const int* matrix, int rows, int cols)
-  {
-    int current_series = 1;
-    int max_best_in_row = 1;
-    int best_of_best = 0;
-    int rows_best = 0;
-    if (rows == 0)
-    {
-      return rows_best;
-    }
-    else
-    {
-      for (int i = 0; i < rows; ++i)
-      {
-        current_series = 1;
-        max_best_in_row = 1;
-        for (int j = 0; j < (cols - 1); ++j)
-        {
-          if (matrix[i * cols + j] == matrix[i * cols + j + 1])
-          {
-            ++current_series;
-            if (max_best_in_row < current_series)
-            {
-              max_best_in_row = current_series;
-            }
-          }
-          else
-          {
-            current_series = 1;
-          }
-        }
-        if (max_best_in_row > best_of_best)
-        {
-          best_of_best = max_best_in_row;
-          rows_best = i;
-        }
-      }
-      return rows_best + 1;
-    }
-  }
-}
-
 int main(int argc, char** argv)
 {
-  const int argc_count = 4;
-  int num = 0;
-  const int max_elemets = 10000;
-  if (argc < argc_count)
+  const int argcCount = 4;
+  const int maxElements = 10000;
+  if (argc < argcCount)
   {
     std::cerr << "Not enough arguments" << '\n';
     return 1;
   }
-  if (argc > argc_count)
+  if (argc > argcCount)
   {
     std::cerr << "Too many arguments" << '\n';
     return 1;
   }
+  int num = 0;
   if (argv[1][0] == '1' && argv[1][1] == '\0')
   {
     num = 1;
@@ -97,11 +55,11 @@ int main(int argc, char** argv)
     std::cerr << "Incorrect input" << '\n';
     return 2;
   }
-  int fixed[max_elemets];
+  int fixed[maxElements];
   int* matrix = nullptr;
   if (num == 1)
   {
-    if ((rows * cols) > max_elemets)
+    if ((rows * cols) > maxElements)
     {
       std::cerr << "Too many entries" << '\n';
       return 2;
@@ -112,18 +70,14 @@ int main(int argc, char** argv)
   {
     matrix = new int[rows * cols];
   }
-  for (int i = 0; i < rows * cols; ++i)
+  if (!sapozhkov::readMatrix(input, matrix, rows * cols))
   {
-    input >> matrix[i];
-    if (!input)
+    std::cerr << "Incorrect input" << '\n';
+    if (num == 2)
     {
-      std::cerr << "Incorrect input" << '\n';
-      if (num == 2)
-      {
-        delete[] matrix;
-      }
-      return 2;
+      delete[] matrix;
     }
+    return 2;
   }
   std::ofstream output(argv[3]);
   output << sapozhkov::findLongestSeries(matrix, rows, cols) << '\n';

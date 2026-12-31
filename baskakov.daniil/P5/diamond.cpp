@@ -7,8 +7,7 @@ geom::Diamond::Diamond(const point_t & pos, double diagonal_x, double diagonal_y
   diagonal_x_(diagonal_x),
   diagonal_y_(diagonal_y)
 {
-  if ((diagonal_x_ <= 0.0) || (diagonal_y_ <= 0.0))
-  {
+  if ((diagonal_x_ <= 0.0) || (diagonal_y_ <= 0.0)) {
     throw std::invalid_argument("Invalid diamond diagonals");
   }
 }
@@ -37,8 +36,7 @@ void geom::Diamond::move(double dx, double dy)
 
 void geom::Diamond::scale(double factor)
 {
-  if (factor <= 0.0)
-  {
+  if (factor <= 0.0) {
     throw std::invalid_argument("Invalid scale factor");
   }
   diagonal_x_ *= factor;

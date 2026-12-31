@@ -1,4 +1,5 @@
-#include "composite-shape.hpp"
+#include "composite-geometry.hpp"
+#include "poly-composite-shape.hpp"
 #include "../common/diamond.hpp"
 #include "../common/ellipse.hpp"
 #include "../common/rectangle.hpp"
@@ -7,13 +8,10 @@
 #include <exception>
 #include <iostream>
 #include <memory>
-#include <stdexcept>
 
 namespace shibaev {
   void printFrame(const rectangle_t& frame);
   void resultCout(const CompositeShape& shapes);
-  rectangle_t generalFrameRect(const CompositeShape& shapes);
-  void scaleShapes(CompositeShape& shapes, point_t center, double factor);
 }
 
 int main()
@@ -34,16 +32,21 @@ int main()
     constexpr shibaev::point_t ellipsePosition = {2.0, -3.0};
     const shibaev::Ellipse ellipse{ellipseRadiusX, ellipseRadiusY, ellipsePosition};
 
+    auto inner = std::make_unique< shibaev::PolyCompositeShape >();
+    std::unique_ptr< shibaev::Shape > copy(diamond.clone());
+    inner->append(copy.get());
+    copy.release();
+
+    auto outer = std::make_unique< shibaev::PolyCompositeShape >();
+    copy.reset(rectangle.clone());
+    outer->append(copy.get());
+    copy.release();
+    outer->append(inner.get());
+    inner.release();
+
     shibaev::CompositeShape shapes;
-
-    std::unique_ptr< shibaev::Shape > copy(rectangle.clone());
-    shapes.append(copy.get());
-    copy.release();
-
-    copy.reset(diamond.clone());
-    shapes.append(copy.get());
-    copy.release();
-
+    shapes.merge(outer.get());
+    outer.release();
     copy.reset(ellipse.clone());
     shapes.append(copy.get());
     copy.release();
@@ -78,16 +81,13 @@ void shibaev::printFrame(const rectangle_t& frame)
 
 void shibaev::resultCout(const CompositeShape& shapes)
 {
-  double sum_area = 0.0;
-
   std::cout << "Area:\n";
   for (std::size_t i = 0; i < shapes.size(); ++i) {
     const double area = shapes.at(i).getArea();
     std::cout << "  Shape " << i + 1 << ": " << area << '\n';
-    sum_area += area;
   }
 
-  std::cout << "Sum Area: " << sum_area << '\n';
+  std::cout << "Sum Area: " << sumArea(shapes) << '\n';
   std::cout << "Frame Rectangle:\n";
 
   for (std::size_t i = 0; i < shapes.size(); ++i) {
@@ -97,56 +97,4 @@ void shibaev::resultCout(const CompositeShape& shapes)
 
   std::cout << "General Frame Rectangle: ";
   printFrame(generalFrameRect(shapes));
-}
-
-shibaev::rectangle_t shibaev::generalFrameRect(const CompositeShape& shapes)
-{
-  rectangle_t frame = shapes.first().getFrameRect();
-
-  double left = frame.pos.x - frame.width / 2;
-  double right = frame.pos.x + frame.width / 2;
-  double bottom = frame.pos.y - frame.height / 2;
-  double top = frame.pos.y + frame.height / 2;
-
-  for (std::size_t i = 1; i < shapes.size(); ++i) {
-    frame = shapes.at(i).getFrameRect();
-
-    const double currentLeft = frame.pos.x - frame.width / 2;
-    const double currentRight = frame.pos.x + frame.width / 2;
-    const double currentBottom = frame.pos.y - frame.height / 2;
-    const double currentTop = frame.pos.y + frame.height / 2;
-
-    if (currentLeft < left) {
-      left = currentLeft;
-    }
-    if (currentRight > right) {
-      right = currentRight;
-    }
-    if (currentBottom < bottom) {
-      bottom = currentBottom;
-    }
-    if (currentTop > top) {
-      top = currentTop;
-    }
-  }
-
-  return rectangle_t{right - left, top - bottom, {(left + right) / 2, (bottom + top) / 2}};
-}
-
-void shibaev::scaleShapes(CompositeShape& shapes, point_t center, double factor)
-{
-  if (factor <= 0) {
-    throw std::invalid_argument("Scale factor must be positive");
-  }
-
-  for (std::size_t i = 0; i < shapes.size(); ++i) {
-    Shape& shape = shapes.at(i);
-    const point_t oldCenter = shape.getFrameRect().pos;
-
-    const point_t newCenter
-        = {center.x + (oldCenter.x - center.x) * factor, center.y + (oldCenter.y - center.y) * factor};
-
-    shape.scale(factor);
-    shape.move(newCenter);
-  }
 }

@@ -1,34 +1,33 @@
-#include "composite-shape.hpp"
+#include <iostream>
+#include <cstddef>
+#include <new>
+#include <utility>
 #include "../common/triangle.hpp"
 #include "../common/ellipse.hpp"
 #include "../common/rectangle.hpp"
-
-#include <iostream>
-#include <cstddef>
-#include <algorithm>
+#include "../common/shape-utils.hpp"
+#include "composite-shape.hpp"
+#include "poly-composite-shape.hpp"
 
 namespace sapozhkov
 {
-  void scaleFrom(Shape& s, point_t p, double k);
   void scaleAll(CompositeShape& shapes, point_t p, double k);
   void printInfo(const CompositeShape& shapes);
+  CompositeShape makeShapes();
 }
 
 int main()
 {
-  const sapozhkov::point_t leftBottom{0.0, 0.0};
-  const sapozhkov::point_t rightTop{4.0, 2.0};
-  const sapozhkov::point_t a{-2.0, -2.0};
-  const sapozhkov::point_t b{0.0, 4.0};
-  const sapozhkov::point_t c{5.0, 0.0};
-  const sapozhkov::point_t center{4.0, 4.0};
-  const double rx = 2.0;
-  const double ry = 3.0;
-
   sapozhkov::CompositeShape shapes;
-  shapes.append(new sapozhkov::Rectangle(leftBottom, rightTop));
-  shapes.append(new sapozhkov::Triangle(a, b, c));
-  shapes.append(new sapozhkov::Ellipse(center, rx, ry));
+  try
+  {
+    shapes = sapozhkov::makeShapes();
+  }
+  catch (const std::bad_alloc&)
+  {
+    std::cerr << "Error: not enough memory\n";
+    return 1;
+  }
 
   std::cout << "before scaling:\n";
   sapozhkov::printInfo(shapes);
@@ -49,32 +48,40 @@ int main()
   return 0;
 }
 
-namespace
+sapozhkov::CompositeShape sapozhkov::makeShapes()
 {
-  sapozhkov::rectangle_t unite(sapozhkov::rectangle_t a, sapozhkov::rectangle_t b)
-  {
-    const double minX = std::min(a.pos.x - a.width / 2, b.pos.x - b.width / 2);
-    const double maxX = std::max(a.pos.x + a.width / 2, b.pos.x + b.width / 2);
-    const double minY = std::min(a.pos.y - a.height / 2, b.pos.y - b.height / 2);
-    const double maxY = std::max(a.pos.y + a.height / 2, b.pos.y + b.height / 2);
-    return {maxX - minX, maxY - minY, {(minX + maxX) / 2, (minY + maxY) / 2}};
-  }
+  const point_t leftBottom{0.0, 0.0};
+  const point_t rightTop{4.0, 2.0};
+  const point_t a{-2.0, -2.0};
+  const point_t b{0.0, 4.0};
+  const point_t c{5.0, 0.0};
+  const point_t center{4.0, 4.0};
+  const double rx = 2.0;
+  const double ry = 3.0;
+  const point_t innerLeftBottom{6.0, -2.0};
+  const point_t innerRightTop{8.0, -1.0};
+  const point_t innerCenter{7.0, 1.0};
+  const double innerRadius = 1.0;
+  const point_t groupA{-4.0, 3.0};
+  const point_t groupB{-3.0, 5.0};
+  const point_t groupC{-2.0, 3.0};
 
-  void printFrame(sapozhkov::rectangle_t r)
-  {
-    std::cout << "w=" << r.width << " h=" << r.height;
-    std::cout << " center=(" << r.pos.x << ", " << r.pos.y << ")\n";
-  }
-}
+  PolyCompositeShape inner;
+  inner.append(new Rectangle(innerLeftBottom, innerRightTop));
+  inner.append(new Ellipse(innerCenter, innerRadius, innerRadius));
 
-void sapozhkov::scaleFrom(Shape& s, point_t p, double k)
-{
-  const point_t before = s.getFrameRect().pos;
-  s.move(p);
-  const point_t after = s.getFrameRect().pos;
-  const point_t vec = {after.x - before.x, after.y - before.y};
-  s.scale(k);
-  s.move(-vec.x * k, -vec.y * k);
+  CompositeShape group_shapes;
+  group_shapes.append(new Triangle(groupA, groupB, groupC));
+  group_shapes.append(new PolyCompositeShape(std::move(inner)));
+
+  CompositeShape shapes;
+  shapes.append(new Rectangle(leftBottom, rightTop));
+  shapes.append(new Ellipse(center, rx, ry));
+  shapes.add(1, new Triangle(a, b, c));
+  Shape* const group = new PolyCompositeShape(std::move(group_shapes));
+  shapes.merge(group);
+  shapes.merge(group);
+  return shapes;
 }
 
 void sapozhkov::scaleAll(CompositeShape& shapes, point_t p, double k)
@@ -95,8 +102,8 @@ void sapozhkov::printInfo(const CompositeShape& shapes)
     total += shapes.get(i).getArea();
     all = unite(all, frame);
     std::cout << "shape " << i << ": area " << shapes.get(i).getArea() << ", frame ";
-    printFrame(frame);
+    printFrame(std::cout, frame);
   }
   std::cout << "total area: " << total << "\ntotal frame ";
-  printFrame(all);
+  printFrame(std::cout, all);
 }

@@ -1,29 +1,29 @@
+#include <exception>
 #include <iostream>
+#include "inc_seq_counter.hpp"
 
 int main()
 {
-  int prev{0};
-  int cur{0};
-  bool is_first{true};
-  int count{0};
-
-  while ((std::cin >> cur) && (cur != 0))
+  krasilov::IncSeqCounter counter;
+  krasilov::ISeqProperty& property = counter;
+  int value{0};
+  try
   {
-    if (!is_first && (cur > prev))
+    while (std::cin >> value)
     {
-      ++count;
+      if (value == 0)
+      {
+        std::cout << property() << '\n';
+        return 0;
+      }
+      property(value);
     }
-
-    prev = cur;
-    is_first = false;
   }
-
-  if (!std::cin)
+  catch (const std::exception& e)
   {
-    std::cerr << "Incorrect input" << '\n';
-    return 1;
+    std::cerr << e.what() << '\n';
+    return 2;
   }
-
-  std::cout << count << '\n';
-  return 0;
+  std::cerr << "Invalid input sequence\n";
+  return 1;
 }

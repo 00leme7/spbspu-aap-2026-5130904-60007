@@ -1,36 +1,42 @@
+#include "run.hpp"
+
+#include <exception>
 #include <iostream>
-#include <cstddef>
 
 int main()
 {
-  int current{0};
-  std::size_t count{0};
-  std::size_t count_num{0};
-
-  while ((std::cin >> current) && (current != 0)) {
-    if (current % 2 == 0) {
-      count += 1;
-      if (count > count_num) {
-        count_num = count;
+  kugushev::Run even_run;
+  kugushev::Prop& property = even_run;
+  const char* error = nullptr;
+  for (int current = 0;;)
+  {
+    if (!(std::cin >> current))
+    {
+      std::cerr << "Incorrect data" << "\n";
+      return 1;
+    }
+    if (current == 0)
+    {
+      break;
+    }
+    if (error == nullptr)
+    {
+      try
+      {
+        property(current);
       }
-    } else {
-      if (count > count_num) {
-        count_num = count;
+      catch (const std::exception&)
+      {
+        error = "Cant calculate";
       }
-      count = 0;
     }
   }
 
-  if (std::cin.fail() && !std::cin.eof()) {
-    std::cerr << "Incorrect data" << "\n";
-    std::cin.clear();
-    return 1;
+  if (error != nullptr)
+  {
+    std::cerr << error << '\n';
+    return 2;
   }
-
-  if (count > count_num) {
-    count_num = count;
-  }
-
-  std::cout << count_num << "\n";
+  std::cout << property() << '\n';
   return 0;
 }

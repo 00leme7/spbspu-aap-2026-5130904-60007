@@ -1,20 +1,20 @@
 #include "../common/ellipse.hpp"
 #include "../common/diamond.hpp"
 #include "../common/rectangle.hpp"
+#include "../common/shape-utils.hpp"
 #include "composite-shape.hpp"
+#include "poly-composite-shape.hpp"
 
 #include <iostream>
-#include <algorithm>
 #include <cstddef>
 #include <exception>
 
 namespace tsvetkov
 {
-  constexpr double half = 0.5;
   double areasum(const CompositeShape& shapes);
-  void printRect(const rectangle_t& rect);
   rectangle_t genframe(const CompositeShape& shapes);
   void scaleFromPoint(CompositeShape& shapes, point_t center, double coef);
+  void printShapes(const CompositeShape& shapes);
 }
 
 int main()
@@ -28,29 +28,40 @@ int main()
   constexpr tsvetkov::point_t ellipse_center{5.0, -1.0};
   constexpr double ellipse_radius_x = 3.0;
   constexpr double ellipse_radius_y = 1.5;
+  constexpr tsvetkov::point_t a_center{-6.0, -3.0};
+  constexpr tsvetkov::point_t b_center{-3.0, -4.0};
+  constexpr tsvetkov::point_t c_center{-5.0, -6.0};
+  constexpr double side = 2.0;
+  constexpr double radius = 1.0;
 
   try
   {
     const tsvetkov::Rectangle rec{rect_center, rect_width, rect_height};
     const tsvetkov::Diamond dia{diamond_center, diamond_xdiag, diamond_ydiag};
     const tsvetkov::Ellipse ell{ellipse_center, ellipse_radius_x, ellipse_radius_y};
+    const tsvetkov::Rectangle a{a_center, side, side};
+    const tsvetkov::Ellipse b{b_center, radius, radius};
+    const tsvetkov::Diamond c{c_center, side, side};
+    const tsvetkov::Rectangle d{c_center, side, side};
+
+    tsvetkov::PolyCompositeShape inner;
+    inner.append(c);
+    inner.append(d);
+
+    tsvetkov::PolyCompositeShape group;
+    group.append(a);
+    group.append(b);
+    const tsvetkov::Shape& inner_shape = inner;
+    group.append(inner_shape);
 
     tsvetkov::CompositeShape shapes;
     shapes.append(rec);
     shapes.append(dia);
     shapes.append(ell);
+    const tsvetkov::Shape& group_shape = group;
+    shapes.append(group_shape);
 
-    for (std::size_t i = 0; i < shapes.size(); i++)
-    {
-      const double area = shapes.at(i).getArea();
-      std::cout << area << "\n";
-      const tsvetkov::rectangle_t rectan = shapes.at(i).getFrameRect();
-      tsvetkov::printRect(rectan);
-    }
-
-    double arsum = tsvetkov::areasum(shapes);
-    std::cout << arsum << "\n";
-    tsvetkov::printRect(tsvetkov::genframe(shapes));
+    tsvetkov::printShapes(shapes);
 
     tsvetkov::point_t scale_center = {};
     double coef = 0;
@@ -72,18 +83,7 @@ int main()
     }
 
     tsvetkov::scaleFromPoint(shapes, scale_center, coef);
-
-    for (std::size_t i = 0; i < shapes.size(); i++)
-    {
-      const double area = shapes.at(i).getArea();
-      std::cout << area << "\n";
-      const tsvetkov::rectangle_t rectan = shapes.at(i).getFrameRect();
-      tsvetkov::printRect(rectan);
-    }
-
-    arsum = tsvetkov::areasum(shapes);
-    std::cout << arsum << "\n";
-    tsvetkov::printRect(tsvetkov::genframe(shapes));
+    tsvetkov::printShapes(shapes);
   }
   catch (const std::exception& e)
   {
@@ -99,51 +99,36 @@ double tsvetkov::areasum(const CompositeShape& shapes)
   double s = 0;
   for (std::size_t i = 0; i < shapes.size(); i++)
   {
-    const double ar = shapes.at(i).getArea();
-    s += ar;
+    s += shapes.at(i).getArea();
   }
   return s;
 }
 
-void tsvetkov::printRect(const rectangle_t& rect)
-{
-  std::cout << "Высота:" << rect.height << "\n";
-  std::cout << "Ширина:" << rect.width << "\n";
-  std::cout << "Координаты центра:" << rect.pos.x << " " << rect.pos.y << "\n";
-}
-
 tsvetkov::rectangle_t tsvetkov::genframe(const CompositeShape& shapes)
 {
-  const rectangle_t firstrec = shapes.first().getFrameRect();
-  double left = firstrec.pos.x - firstrec.width * half;
-  double bottom = firstrec.pos.y - firstrec.height * half;
-  double right = firstrec.pos.x + firstrec.width * half;
-  double top = firstrec.pos.y + firstrec.height * half;
-
+  rectangle_t frame = shapes.first().getFrameRect();
   for (std::size_t i = 1; i < shapes.size(); i++)
   {
-    const rectangle_t r = shapes.at(i).getFrameRect();
-    left = std::min(left, r.pos.x - r.width * half);
-    bottom = std::min(bottom, r.pos.y - r.height * half);
-    right = std::max(right, r.pos.x + r.width * half);
-    top = std::max(top, r.pos.y + r.height * half);
+    frame = uniteFrames(frame, shapes.at(i).getFrameRect());
   }
-
-  const double width = right - left;
-  const double height = top - bottom;
-  const point_t center{(left + right) * half, (bottom + top) * half};
-  return {width, height, center};
+  return frame;
 }
 
 void tsvetkov::scaleFromPoint(CompositeShape& shapes, point_t center, double coef)
 {
   for (std::size_t i = 0; i < shapes.size(); i++)
   {
-    Shape& shape = shapes.at(i);
-    const point_t before = shape.getFrameRect().pos;
-    shape.move(center);
-    const point_t moved = shape.getFrameRect().pos;
-    shape.scale(coef);
-    shape.move((before.x - moved.x) * coef, (before.y - moved.y) * coef);
+    scaleFromPoint(shapes.at(i), center, coef);
   }
+}
+
+void tsvetkov::printShapes(const CompositeShape& shapes)
+{
+  for (std::size_t i = 0; i < shapes.size(); i++)
+  {
+    std::cout << shapes.at(i).getArea() << "\n";
+    printRect(shapes.at(i).getFrameRect());
+  }
+  std::cout << areasum(shapes) << "\n";
+  printRect(genframe(shapes));
 }
